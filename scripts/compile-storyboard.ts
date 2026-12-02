@@ -26,6 +26,7 @@ import { assertStyleInventory, requestedAssetStyle, styleManifestHash } from "..
 import { loadLocalEnvironment } from "./load-env";
 import { isApprovedNoFacePhoto } from "../src/engine/photoPolicy";
 import { runScopedStoryboardCheck, printQualityReport } from "../src/ai/qualityCheck";
+import { applyLeanProfile, qualityProfileOf } from "../src/ai/leanProfile";
 import referenceQuality from "../config/reference-quality.json";
 import {
   assertChunkCompilationBindingUnchanged,
@@ -144,7 +145,10 @@ try {
 // A report with a blocker/major is not merely advisory: writing a measured
 // timeline here would let downstream render/publish mistake rejected authored
 // intent for a production candidate.
-const storyboardQuality = runScopedStoryboardCheck(sb, qualityScope);
+const leanProfile = qualityProfileOf(sb) === "lean";
+const storyboardQuality = leanProfile
+  ? applyLeanProfile(runScopedStoryboardCheck(sb, qualityScope))
+  : runScopedStoryboardCheck(sb, qualityScope);
 printQualityReport(storyboardQuality);
 if (!diagnosticEstimated && (storyboardQuality.blockers > 0 || storyboardQuality.majors > 0)) {
   console.error(
@@ -346,6 +350,7 @@ for (const scene of timeline.scenes) {
   for (const card of scene.cards ?? []) if (card.iconSrc) card.iconSrc = pin(card.iconSrc);
   for (const frame of scene.frameBoxes ?? []) if (frame.contentSrc) frame.contentSrc = pin(frame.contentSrc);
 }
+if (leanProfile) timeline.qualityProfile = "lean";
 timeline.timingProvenance = {
   ...timeline.timingProvenance,
   assetStyle,

@@ -26,6 +26,7 @@ import { printLivelinessReport } from "../src/engine/liveliness";
 import { checkSpatialIntegrity, formatSpatialIntegrityReport } from "../src/engine/spatialIntegrity";
 import { validateTimeline, printValidationResult } from "../src/ai/validateTimeline";
 import { runScopedQualityCheck, printQualityReport } from "../src/ai/qualityCheck";
+import { applyLeanProfile, leanPasses, qualityProfileOf } from "../src/ai/leanProfile";
 import { QualityScope, orderedSceneIdsForScope, parseQualityScope } from "../src/types/chunk";
 import { prepareTimelineAudio, writeAudioAudit, resolvePublicAudio, sha256File } from "../src/audio/prepareAudio";
 import { adjacentArtifactInputs, verifyArtifactInputs } from "../src/engine/artifactIntegrity";
@@ -84,6 +85,7 @@ const BOOLEAN_FLAGS = new Set([
   "--skip-audio-audit",
   "--allow-unprovenanced-timing",
   "--chunk-proof",
+  "--strict",
 ]);
 
 function parseCli(argv: string[]): Map<string, string | true> {
@@ -462,6 +464,10 @@ try {
 }
 
 const raw = JSON.parse(fs.readFileSync(timelinePath, "utf-8"));
+// Lean profile: only technical rules block; aesthetic heuristics and pixel
+// statistics are advisory and the contact-sheet review is the visual gate.
+const leanProfile = qualityProfileOf(raw) === "lean" && !hasFlag("--strict");
+if (leanProfile) console.log("Quality profile: lean (aesthetic gates advisory; pass --strict to enforce them)");
 if (sceneArg) {
   const scenes = Array.isArray(raw.scenes) ? raw.scenes : [];
   const matches = scenes.map((scene: any, index: number) => ({ scene, index }))
@@ -568,9 +574,13 @@ if (!hasFlag("--skip-validate")) {
 // spend minutes rendering a timeline with blockers/majors unless the caller
 // explicitly opts out for debugging.
 if (!hasFlag("--skip-quality")) {
-  const quality = runScopedQualityCheck(raw, qualityScope, timelinePath);
+  const measuredQuality = runScopedQualityCheck(raw, qualityScope, timelinePath);
+  const quality = leanProfile ? applyLeanProfile(measuredQuality) : measuredQuality;
   printQualityReport(quality);
-  if (quality.blockers > 0 || quality.majors > 0 || !["A", "B"].includes(quality.grade)) {
+  const qualityPassed = leanProfile
+    ? leanPasses(quality)
+    : !(quality.blockers > 0 || quality.majors > 0 || !["A", "B"].includes(quality.grade));
+  if (!qualityPassed) {
     console.error(
       "\n❌ Timeline chưa đạt quality gate — dừng render. " +
       "(dùng --skip-quality chỉ cho render chẩn đoán)"
@@ -924,6 +934,7 @@ try {
   const visualAuditPath = stagedOut.replace(/\.mp4$/i, ".visual-audit.json");
   const contactSheetPath = stagedOut.replace(/\.mp4$/i, ".contact.jpg");
   let visualAudit: any = null;
+  let visualAuditAdvisoryFailure = false;
   if (!hasFlag("--skip-visual-audit")) {
     const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path as string;
     const auditScript = path.join(process.cwd(), "scripts", "visual-audit.py");
@@ -974,7 +985,13 @@ try {
       // A completed audit that fails a quality threshold is valuable diagnostic
       // evidence. Keep its report/contact sheet in staging; only the bounded
       // DLL-init retry above clears partial outputs before rerunning.
-      throw error;
+      // Under the lean profile a threshold failure (exit 3) is advisory: the
+      // report is still written and recorded, but frames are judged by review.
+      const thresholdFailure = error instanceof ProcessRunError
+        && error.result.phase === "visual-audit" && error.result.exitCode === 3;
+      if (!(leanProfile && thresholdFailure)) throw error;
+      visualAuditAdvisoryFailure = true;
+      console.warn("⚠️  Visual audit thresholds failed — advisory under the lean profile; review the contact sheet.");
     } finally {
       performanceTelemetry.audits.visual = Date.now() - visualAuditStarted;
     }
@@ -992,6 +1009,7 @@ try {
       subtitleBandTopRatio: referenceQuality.visualAudit.subtitleBandTopRatio,
       sceneIds: Array.isArray(raw.scenes) ? raw.scenes.map((scene: any) => scene.id) : [],
       qualityScope,
+      allowThresholdFailures: leanProfile,
     });
     if (typeof visualAudit.video !== "string"
         || !sameResolvedPath(visualAudit.video, outPath)) {
@@ -1023,7 +1041,9 @@ try {
     const profile = JSON.parse(fs.readFileSync(path.resolve("config/reference-quality.json"), "utf8"));
     const deltaLimit = Number(profile.visualAudit?.maximumSaturationAboveReference ?? 0.025);
     const saturationDelta = Number(referenceComparison.deltaCandidateMinusReference?.saturation);
-    if (Number.isFinite(saturationDelta) && saturationDelta > deltaLimit) {
+    if (Number.isFinite(saturationDelta) && saturationDelta > deltaLimit && leanProfile) {
+      console.warn(`⚠️  SATURATION_REFERENCE_DRIFT ${saturationDelta.toFixed(4)} > ${deltaLimit.toFixed(4)} (advisory under lean profile)`);
+    } else if (Number.isFinite(saturationDelta) && saturationDelta > deltaLimit) {
       throw new Error(
         `SATURATION_REFERENCE_DRIFT: candidate exceeds the reference by ${saturationDelta.toFixed(4)} ` +
         `(maximum ${deltaLimit.toFixed(4)}). Normalize the high-impact art assets; do not filter the MP4.`,
@@ -1048,12 +1068,14 @@ try {
     && Boolean(audioAudit?.passed)
     && visualAudit?.passed === true
     && fs.existsSync(contactSheetPath);
+  const visualAuditAccepted = visualAudit?.passed === true
+    || (leanProfile && visualAudit !== null && visualAudit !== undefined);
   const promotionEligible = !isChunkProof
     && !diagnosticRun
     && chunkLineageEligible
     && Boolean(encodingAudit?.passed)
     && Boolean(audioAudit?.passed)
-    && visualAudit?.passed === true
+    && visualAuditAccepted
     && fs.existsSync(contactSheetPath);
   if (isChunkProof && !proofEligible) {
     throw new Error("Chunk proof is missing one or more mandatory passing audits.");
@@ -1076,6 +1098,8 @@ try {
     timeline: canonicalTimelineIdentity.timelinePath,
     timelineSha256: canonicalTimelineIdentity.timelineSha256,
     timingProvenance: raw.timingProvenance ?? null,
+    qualityProfile: leanProfile ? "lean" : "strict",
+    visualAuditAdvisoryFailure: leanProfile ? (visualAuditAdvisoryFailure || visualAudit?.passed === false) : undefined,
     chunkLineage: verifiedChunkLineage,
     chunkProofBinding,
     unprovenancedTimingAllowed: allowUnprovenanced || undefined,

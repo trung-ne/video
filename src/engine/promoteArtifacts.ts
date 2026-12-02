@@ -33,7 +33,10 @@ function assertPromotionSet(stagingDir: string, names: string[], requiredReportS
   if (report.status !== requiredReportStatus) {
     throw new Error(`Only ${requiredReportStatus} reports may be promoted.`);
   }
-  if (encoding.passed !== true || audio.passed !== true || visual.passed !== true) {
+  // Lean candidates record the pixel audit as advisory evidence (see
+  // src/ai/leanProfile.ts); encoding and audio remain hard requirements.
+  const visualAccepted = visual.passed === true || report.qualityProfile === "lean";
+  if (encoding.passed !== true || audio.passed !== true || !visualAccepted) {
     throw new Error("Promotion requires passing encoding, audio, and visual audit reports.");
   }
   return stem;

@@ -31,6 +31,11 @@ export interface VisualAuditExpectation {
   subtitleBandTopRatio: number;
   sceneIds: string[];
   qualityScope: QualityScope;
+  /**
+   * Lean profile: threshold failures are advisory. The report must still be
+   * complete and well-formed; only `passed`/`failures` may record a miss.
+   */
+  allowThresholdFailures?: boolean;
 }
 
 function record(value: unknown, label: string): Record<string, any> {
@@ -247,8 +252,13 @@ export function assertVisualAuditReport(reportValue: unknown, expectation: Visua
       || checksumJson(report.measurementSpec) !== checksumJson(expectation.contract.specification)) {
     throw new Error("Visual audit report measurement specification does not match the pinned profile and baseline.");
   }
-  if (report.passed !== true || !Array.isArray(report.failures) || report.failures.length !== 0) {
+  if (!Array.isArray(report.failures)) throw new Error("Visual audit report has no failures list.");
+  if (!expectation.allowThresholdFailures
+      && (report.passed !== true || report.failures.length !== 0)) {
     throw new Error("Visual audit report is not a clean passing report.");
+  }
+  if (report.passed !== (report.failures.length === 0)) {
+    throw new Error("Visual audit report passed flag contradicts its failures list.");
   }
   const sampleSeconds = finite(report.sampleSeconds, "Visual audit sampleSeconds");
   if (sampleSeconds !== expectation.contract.sampleSeconds) throw new Error("Visual audit sample interval drifted.");

@@ -362,6 +362,8 @@ export interface SceneTimeline {
   /** Hash-bound lineage for a final timeline reconstructed from chunk proofs. */
   chunkAssemblyProvenance?: import("./chunk").ChunkAssemblyProvenance;
   visualTreatmentPlan?: VisualTreatmentPlan;
+  /** "lean" = only technical rules block (see src/ai/leanProfile.ts). Absent = strict. */
+  qualityProfile?: "strict" | "lean";
   scenes: Scene[];
 }
 

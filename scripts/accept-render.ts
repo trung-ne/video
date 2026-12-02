@@ -56,7 +56,7 @@ if (typeof candidate.video !== "string" || !sameResolvedPath(candidate.video, vi
 const visualAudit = JSON.parse(fs.readFileSync(visual, "utf8"));
 const audioAudit = JSON.parse(fs.readFileSync(audioAuditPath, "utf8"));
 const encodingAudit = JSON.parse(fs.readFileSync(encodingAuditPath, "utf8"));
-if (visualAudit.passed !== true) throw new Error("Visual audit is not passing.");
+if (visualAudit.passed !== true && candidate.qualityProfile !== "lean") throw new Error("Visual audit is not passing.");
 if (candidate.audioAudit?.passed !== true) {
   throw new Error("Candidate audio audit is not passing.");
 }

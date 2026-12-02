@@ -107,6 +107,9 @@ function hasLongVideoMarker(projectDir: string, timeline: any): boolean {
   if (fs.existsSync(chunkRunConfigPath(projectDir)) || fs.existsSync(path.join(projectDir, "chunk-assembly-provenance.json"))) return true;
 
   const storyboard = readJson<Storyboard>(path.join(projectDir, "storyboard.json"));
+  // Lean projects are reviewed and rendered whole; chunk lineage is only
+  // required when real chunk artifacts exist (checked above).
+  if (storyboard?.qualityProfile === "lean" || timeline?.qualityProfile === "lean") return false;
   const decision = storyboard?.authoringDecision;
   if (decision?.longVideo === true || decision?.sectionsRequired === true) return true;
 

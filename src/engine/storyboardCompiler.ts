@@ -246,17 +246,33 @@ function buildSubtitleCues(
   // the production alignment gate explains the canonical-data defect.
   if (narrationWords.some((_, index) => !byIndex.has(index))) return undefined;
 
+  // Timing comes from canonical tokens, but the viewer reads the narration as
+  // written: "18%" must not display as "18". Group whitespace-delimited display
+  // words, each carrying the canonical tokens it contains; punctuation-only
+  // words ride along with their neighbour. Trailing , . ; : are dropped.
+  const display = brief.narration.split(/\s+/).filter(Boolean)
+    .map((text) => ({ text: text.replace(/[,.;:]+$/u, ""), tokens: canonicalNarrationTokens(text).length }));
   const raw: Array<{ text: string; startFrame: number; endFrame: number }> = [];
-  for (let offset = 0; offset < narrationWords.length;) {
+  let canonicalOffset = 0;
+  for (let index = 0; index < display.length;) {
     const chunk: string[] = [];
-    const start = offset;
-    while (offset < narrationWords.length && chunk.length < 9) {
-      const candidate = [...chunk, narrationWords[offset]].join(" ");
-      if (chunk.length && candidate.length > 84) break;
-      chunk.push(narrationWords[offset++]);
+    let chunkTokens = 0;
+    const start = canonicalOffset;
+    while (index < display.length && chunkTokens < 9) {
+      const word = display[index];
+      const candidate = [...chunk, word.text].join(" ");
+      if (chunkTokens && word.tokens && candidate.length > 84) break;
+      if (word.text) chunk.push(word.text);
+      chunkTokens += word.tokens;
+      canonicalOffset += word.tokens;
+      index += 1;
+    }
+    if (chunkTokens === 0) {
+      if (raw.length && chunk.length) raw[raw.length - 1].text += ` ${chunk.join(" ")}`;
+      continue;
     }
     const first = byIndex.get(start)!;
-    const last = byIndex.get(offset - 1)!;
+    const last = byIndex.get(canonicalOffset - 1)!;
     raw.push({
       text: chunk.join(" "),
       startFrame: Math.max(0, Math.round(first.startSec * fps) - timing.startFrame),
@@ -815,6 +831,8 @@ function compileBrief(
     clearPrevious: true,
     entities,
     texts: result.texts,
+    ...(result.backgroundBlur !== undefined ? { backgroundBlur: result.backgroundBlur } : {}),
+    ...(result.backgroundOverlay !== undefined ? { backgroundOverlay: result.backgroundOverlay } : {}),
     speechBubbles: result.speechBubbles,
     paperCards: result.paperCards,
     cards: result.cards,

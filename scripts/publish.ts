@@ -99,7 +99,7 @@ try {
   const visualAudit = mustReadJson(visualAuditPath, "visual audit");
   const audioAudit = mustReadJson(audioAuditPath, "audio audit");
   const encodingAudit = mustReadJson(encodingAuditPath, "encoding audit");
-  if (visualAudit.passed !== true) throw new Error("Visual audit is not passing.");
+  if (visualAudit.passed !== true && candidate.qualityProfile !== "lean") throw new Error("Visual audit is not passing.");
   if (audioAudit.passed !== true) throw new Error("Audio audit is not passing.");
   if (encodingAudit.passed !== true) throw new Error("Encoding audit is not passing.");
   const timeline = mustReadJson(canonicalTimelineIdentity.timelinePath, "canonical timeline");

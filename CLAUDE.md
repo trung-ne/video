@@ -10,6 +10,13 @@ Pipeline: **Script/URL/Transcript → semantic storyboard → measured TTS/align
 > must not be used. Every storyboard is session-authored in
 > `projects/<id>/storyboard-data.ts` before TTS/alignment/compile.
 
+> **LEAN PROFILE (khuyến nghị cho video mới, nhánh feat/lean-pipeline).** Project khai
+> `export const QUALITY_PROFILE = "lean"` → narration lấy từ `script.txt` đã biên tập,
+> scene = 1 ý trọn câu, chỉ gate kỹ thuật chặn (`src/ai/leanProfile.ts`), luật thẩm mỹ
+> V4/V5 bên dưới thành *gợi ý*, và cổng hình ảnh là duyệt contact sheet
+> (`npm run contact-sheet -- --project <id>`). Không cần chunk/SECTIONS/VISUAL_TREATMENT_PLAN.
+> Quy trình: [docs/runbooks/lean-pipeline.md](docs/runbooks/lean-pipeline.md).
+
 Mục tiêu: Tạo hàng trăm video, chỉ thay script/audio — không vẽ lại asset, không làm lại animation.
 
 ---

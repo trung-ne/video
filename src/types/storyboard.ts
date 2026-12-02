@@ -207,9 +207,11 @@ export interface Storyboard {
   sections?: StorySection[];
   claims?: StoryClaim[];
   visualTreatmentPlan?: VisualTreatmentPlan;
+  /** "lean" = only technical rules block (see src/ai/leanProfile.ts). Absent = strict. */
+  qualityProfile?: "strict" | "lean";
   /** Mechanical evidence that the complete transcript met the authoring-density gate. */
   authoringDecision?: {
-    policyVersion: "scene-density-v1";
+    policyVersion: "scene-density-v1" | "lean-v1";
     transcriptWords: number;
     minimumScenes: number;
     authoredScenes: number;
@@ -258,6 +260,17 @@ export interface AuthoredScene {
   beats?: Beat[];
   assetSelections?: Record<string, AssetSelection>;
 }
+
+/**
+ * Lean-profile authored scene: the director decisions only. Semantic metadata
+ * that existed to feed strict gates is optional; build-storyboard derives
+ * defaults when it is omitted.
+ */
+export type LeanAuthoredScene = Omit<AuthoredScene,
+  "visualRegister" | "focalType" | "semanticVisual" | "silentFrameTakeaway" | "focalOccupancyTarget"
+> & Partial<Pick<AuthoredScene,
+  "visualRegister" | "focalType" | "semanticVisual" | "silentFrameTakeaway" | "focalOccupancyTarget"
+>>;
 
 export interface StorySection {
   id: string;

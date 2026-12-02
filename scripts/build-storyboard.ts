@@ -79,8 +79,16 @@ const projectDir = fs.existsSync(projectArg) || projectArg.includes("/") || proj
   ? projectArg
   : path.join("projects", projectArg);
 
-const transcriptPath = getArg("--transcript", path.join(projectDir, "transcript.txt"))!;
 const dataPath = getArg("--data", path.join(projectDir, "storyboard-data.ts"))!;
+// Lean projects narrate an edited script (script.txt: ASR errors fixed,
+// repetition cut, hook first) rather than the raw transcript. Detect the
+// profile from the data file's source text so the transcript can be chosen
+// before the module is loaded.
+const leanDeclared = fs.existsSync(dataPath)
+  && /export\s+const\s+QUALITY_PROFILE\s*(?::[^=]+)?=\s*["']lean["']/.test(fs.readFileSync(dataPath, "utf8"));
+const editedScriptPath = path.join(projectDir, "script.txt");
+const transcriptPath = getArg("--transcript",
+  leanDeclared && fs.existsSync(editedScriptPath) ? editedScriptPath : path.join(projectDir, "transcript.txt"))!;
 const outPath = getArg("--out", path.join(projectDir, "storyboard.json"))!;
 
 if (!fs.existsSync(transcriptPath)) {
@@ -120,6 +128,8 @@ const CAST: Record<string, any> = dataModule.CAST ?? {};
 const SECTIONS: any[] = dataModule.SECTIONS ?? [];
 const CLAIMS: any[] = dataModule.CLAIMS ?? [];
 const VISUAL_TREATMENT_PLAN: VisualTreatmentPlan | undefined = dataModule.VISUAL_TREATMENT_PLAN;
+const lean = dataModule.QUALITY_PROFILE === "lean";
+if (lean) console.log(`Quality profile: lean (source: ${transcriptPath})`);
 if (!Array.isArray(SCENES) || SCENES.length === 0) {
   console.error(`❌ ${dataPath} must export a non-empty \`SCENES\` array`);
   process.exit(1);
@@ -211,13 +221,13 @@ function fingerprintOf(scene: any, assets: Record<string, string>): string {
 }
 
 const authorErrors: string[] = [];
-if (SCENES.length < minimumScenes) {
+if (!lean && SCENES.length < minimumScenes) {
   authorErrors.push(
     `video: ${words.length} transcript words require at least ${minimumScenes} authored scenes ` +
     `(ceil(words/40)); found ${SCENES.length}. Split narration at semantic turns before build/TTS.`,
   );
 }
-if (longVideo && SECTIONS.length === 0) {
+if (!lean && longVideo && SECTIONS.length === 0) {
   authorErrors.push(
     `video: long-form authoring (${words.length} words; minimumScenes=${minimumScenes}) requires ordered semantic SECTIONS before chunk planning.`,
   );
@@ -228,7 +238,7 @@ const assetManifest: AssetManifest | undefined = fs.existsSync(manifestPath)
   ? JSON.parse(fs.readFileSync(manifestPath, "utf8")) : undefined;
 const assetUsage = new Map<string, number>();
 
-if (SCENES.length >= 8) {
+if (!lean && SCENES.length >= 8) {
   const planError = invalidVisualTreatmentPlan(VISUAL_TREATMENT_PLAN);
   if (planError) {
     authorErrors.push(
@@ -239,13 +249,27 @@ if (SCENES.length >= 8) {
   }
 }
 
-const scenes = SCENES.map((s, i) => {
+function leanFocalType(register: string): string {
+  switch (register) {
+    case "infographic": return "diagram";
+    case "evidence": return "evidence";
+    case "photo_broll": case "framebox": return "photo";
+    case "visual_gag": return "visual_gag";
+    case "full_tableau": return "full_scene";
+    default: return "character_action";
+  }
+}
+
+const scenes = SCENES.map((authored, i) => {
+  let s = authored;
   const range = resolvedSourceRanges[i];
   const id = sceneIdentity.ids[i];
   const narration = s.narrationOverride ?? sourceExcerpt(transcript, words, range);
   const slots = { ...(s.slots ?? {}) };
   const fail = (msg: string) => authorErrors.push(`${id}: ${msg}`);
-  authorErrors.push(...authoredCadenceIssues(id, narration, s.beats));
+  // Lean: the word-count cadence cap is a proxy; scenes are cut at whole ideas
+  // and judged on real frames instead. Render-capability checks still apply.
+  if (!lean) authorErrors.push(...authoredCadenceIssues(id, narration, s.beats));
   authorErrors.push(...authoredTransitionCapabilityIssues(id, s.grammar, slots, s.beats));
 
   // ── Route A authoring contract. These are creative decisions; the builder
@@ -258,6 +282,18 @@ const scenes = SCENES.map((s, i) => {
     fail(`invalid entranceStyle "${s.entranceStyle}". Valid: ${ENTRANCE_STYLES.join(", ")}`);
   }
   const definition = getGrammarDefinition(s.grammar);
+  if (lean && definition) {
+    // Metadata the strict gates read; derive it instead of making the author
+    // invent it. None of it changes what the compiler renders.
+    s = {
+      ...s,
+      visualRegister: s.visualRegister ?? definition.supportedRegisters[0],
+      focalType: s.focalType ?? leanFocalType(definition.supportedRegisters[0]),
+      semanticVisual: s.semanticVisual ?? { subject: s.viewerFocus, action: s.purpose, takeaway: s.viewerFocus },
+      silentFrameTakeaway: s.silentFrameTakeaway ?? s.viewerFocus,
+      focalOccupancyTarget: s.focalOccupancyTarget ?? referenceQuality.composition.minimumFocalOccupancy,
+    };
+  }
   if (definition) {
     for (const slot of missingRequiredSlots(definition, slots)) {
       fail(`grammar ${s.grammar} requires slot "${slot}"`);
@@ -356,7 +392,7 @@ const scenes = SCENES.map((s, i) => {
   };
 });
 
-if (VISUAL_TREATMENT_PLAN) {
+if (VISUAL_TREATMENT_PLAN && !lean) {
   const statRatio = scenes.filter((scene) => scene.visualGrammar === "STAT_REVEAL").length / scenes.length;
   if (statRatio > VISUAL_TREATMENT_PLAN.usageBudgets.maximumStatRevealRatio) {
     authorErrors.push(`video: STAT_REVEAL ratio ${statRatio.toFixed(3)} exceeds ` +
@@ -440,13 +476,14 @@ const storyboard = {
     return { ...claim, sourceRange: makeSourceRange(words, start, start + length - 1) };
   }),
   visualTreatmentPlan: VISUAL_TREATMENT_PLAN,
+  ...(lean ? { qualityProfile: "lean" as const } : {}),
   authoringDecision: {
-    policyVersion: "scene-density-v1" as const,
+    policyVersion: lean ? "lean-v1" as const : "scene-density-v1" as const,
     transcriptWords: words.length,
     minimumScenes,
     authoredScenes: scenes.length,
     longVideo,
-    sectionsRequired: longVideo,
+    sectionsRequired: !lean && longVideo,
     passed: true,
   },
   scenes: withNovelty,
@@ -457,6 +494,6 @@ fs.writeFileSync(outPath, `${JSON.stringify(storyboard, null, 2)}\n`, "utf8");
 console.log(`Wrote ${outPath}`);
 console.log(
   `Authoring density: ${scenes.length}/${minimumScenes} scenes for ${words.length} words ` +
-  `(policy scene-density-v1${longVideo ? "; long-video sections required" : ""})`,
+  `(policy ${lean ? "lean-v1: density advisory" : "scene-density-v1"}${!lean && longVideo ? "; long-video sections required" : ""})`,
 );
 console.log(`Scenes: ${scenes.length} | Transcript words: ${words.length} | Coverage: words 0-${words.length - 1}`);

@@ -48,6 +48,9 @@ export interface GrammarResult {
   paperCards?: ScenePaperCard[];
   cards?: SceneConceptCard[];
   frameBoxes?: SceneFrameBox[];
+  /** Photo treatment overrides (default photo backgrounds are blurred wallpaper). */
+  backgroundBlur?: number;
+  backgroundOverlay?: string;
   // The assetId the eye should land on — compiler anchors beat-emphasis here.
   focusAssetId?: string;
   // The text id that carries the key number/keyword, if any.
@@ -379,12 +382,12 @@ function grammarSolo(b: SceneBrief, ctx: GrammarContext): GrammarResult {
     // scene stays a bare reaction beat by design.
     cards: kw ? [{
       id: `${b.id}-concept`,
-      position: { x: 0.62, y: 0.45 },
+      position: { x: 0.66, y: 0.45 },
       background: "#237A8B",
       iconSrc: prop,
       label: kw,
-      width: 1080,
-      height: 650,
+      width: 960,
+      height: 580,
       delay: 12,
     }] : undefined,
     texts: [],
@@ -422,10 +425,12 @@ function grammarCharProp(b: SceneBrief, ctx: GrammarContext): GrammarResult {
     backgroundSrc: WHITE,
     entities: [
       { assetId: `${b.id}-cat`, src: b.slots?.who ? castSrc(ctx, b.slots.who, emotionPose(b.emotion)).src : emotionPose(b.emotion), slot: "LEFT", scale: 2.8, circle: "#D7E8E6", enterAnimation: "slideLeft", enterDelay: 8 },
-      { assetId: `${b.id}-prop`, src: prop, slot: "RIGHT", scale: 2.2, circle: "#F1D8C5", label, enterDelay: 24,
+      { assetId: `${b.id}-prop`, src: prop, slot: "RIGHT", scale: 2.2, circle: "#F1D8C5", enterDelay: 24,
         emphasize: { animation: "pulse", delay: 30, duration: 20 } },
     ],
-    texts: [],
+    texts: label
+      ? [{ id: `${b.id}-cap`, content: label, style: "CALLOUT", slot: "CALLOUT_CENTER", delay: 20, hold: "scene-end" }]
+      : [],
     focusAssetId: `${b.id}-prop`,
   };
 }
@@ -480,7 +485,7 @@ function grammarQaReveal(b: SceneBrief, ctx: GrammarContext): GrammarResult {
   const q = b.slots?.question ?? b.slots?.q ?? "";
   const a = b.slots?.answer ?? b.slots?.a ?? "";
   const qaLayout = b.slots?.qaLayout ?? "right-cat";
-  const cardPosition = qaLayout === "left-cat" ? { x: 0.62, y: 0.46 } : { x: 0.43, y: 0.46 };
+  const cardPosition = qaLayout === "left-cat" ? { x: 0.62, y: 0.46 } : { x: 0.38, y: 0.46 };
   const cat = castSrc(ctx, b.slots?.who, emotionPose(b.emotion));
   return {
     layout: "QA_REVEAL",
@@ -491,9 +496,9 @@ function grammarQaReveal(b: SceneBrief, ctx: GrammarContext): GrammarResult {
     ],
     cards: [
       ...(q ? [{ id: `${b.id}-q`, position: cardPosition, background: "#286F7A",
-        label: q, width: 1200, height: 700, delay: 0, duration: 70 }] : []),
+        label: q, width: 1000, height: 620, delay: 0, duration: 70 }] : []),
       ...(a ? [{ id: `${b.id}-a`, position: cardPosition, background: "#B54848",
-        iconSrc: b.slots?.answerAsset, label: a, width: 1200, height: 700, delay: 80 }] : []),
+        iconSrc: b.slots?.answerAsset, label: a, width: 1000, height: 620, delay: 80 }] : []),
     ],
     texts: [],
     focusAssetId: `${b.id}-cat`,
@@ -555,7 +560,14 @@ function grammarPhotoEvidence(b: SceneBrief, ctx: GrammarContext): GrammarResult
   const photo = semanticAsset(ctx, b.slots?.photo, "photo", "");
   const treatment = b.photoTreatment ?? "full_bleed";
   if (treatment === "full_bleed" || treatment === "cutaway") {
-    return { layout: "CLOSE_UP", backgroundSrc: photo, entities: [], texts: [] };
+    const caption = b.slots?.caption;
+    return {
+      layout: "CLOSE_UP", backgroundSrc: photo, entities: [],
+      backgroundBlur: 0, backgroundOverlay: "rgba(0,0,0,0.18)",
+      texts: caption
+        ? [{ id: `${b.id}-cap`, content: caption, style: "CALLOUT", slot: "CALLOUT_CENTER", delay: 12, hold: "scene-end" }]
+        : [],
+    };
   }
   return {
     layout: "SOLO",

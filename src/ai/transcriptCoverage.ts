@@ -71,7 +71,12 @@ export function sourceExcerpt(transcript: string, words: IndexedWord[], range: S
   const first = words[range.startWord];
   const last = words[range.endWord];
   if (!first || !last) return "";
-  return transcript.normalize("NFC").slice(first.start, last.end).trim();
+  // Include punctuation glued to the final token ("18%.", "thế?"): dropping it
+  // made TTS read "18" instead of "18%" and flattened scene-final questions.
+  const text = transcript.normalize("NFC");
+  let end = last.end;
+  while (end < text.length && !/\s/u.test(text[end])) end += 1;
+  return text.slice(first.start, end).trim();
 }
 
 export function makeSourceRange(words: IndexedWord[], startWord: number, endWord: number): SourceRange {

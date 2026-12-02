@@ -1,0 +1,1265 @@
+{
+  "schemaVersion": 2,
+  "transcriptChecksum": "a9a927dde62dfc0859a64591509013bc77f8f83e80be391f93a4e6f3fc0bb7d6",
+  "promptVersion": "session-authored",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "cast": {
+    "host": {
+      "src": "characters/cat_explain",
+      "poseFamily": "narrator"
+    },
+    "teacher": {
+      "src": "characters/cat_teacher"
+    },
+    "broker": {
+      "src": "characters/cat_business"
+    },
+    "investor": {
+      "src": "characters/cat_investor_phone"
+    }
+  },
+  "sections": [],
+  "claims": [],
+  "qualityProfile": "lean",
+  "authoringDecision": {
+    "policyVersion": "lean-v1",
+    "transcriptWords": 536,
+    "minimumScenes": 14,
+    "authoredScenes": 19,
+    "longVideo": true,
+    "sectionsRequired": false,
+    "passed": true
+  },
+  "scenes": [
+    {
+      "id": "scene-001",
+      "narration": "Đầu năm 2026, chỉ trong vài ngày, chỉ số KOSPI của Hàn Quốc lao dốc hơn 18%.",
+      "purpose": "Open on the shock number, no greeting.",
+      "emotion": "surprise",
+      "viewerFocus": "KOSPI -18%",
+      "visualGrammar": "STAT_REVEAL",
+      "sourceRange": {
+        "startWord": 0,
+        "endWord": 16,
+        "quoteChecksum": "9189e2b3d02e8d72a4189e16209f3b77e52fe184fe42ddc8275c496879ce8ac8"
+      },
+      "heroVisual": true,
+      "slots": {
+        "stat": "-18%",
+        "anchor": "finance/trending_down",
+        "who": "characters/cat_surprised",
+        "caption": "KOSPI · chỉ trong vài ngày"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "KOSPI -18%",
+        "action": "Open on the shock number, no greeting.",
+        "takeaway": "KOSPI -18%"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "KOSPI -18%",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "STAT_REVEAL|infographic|diagram|graphic|actor,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_surprised",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_surprised",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "anchor",
+          "query": "finance/trending_down",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_down",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_surprised",
+        "anchor": "finance/trending_down"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "opening scene"
+      ]
+    },
+    {
+      "id": "scene-002",
+      "narration": "Hàng trăm tỷ đô la giá trị thị trường bốc hơi, một trong những đợt sụt giảm mạnh nhất trong nhiều năm.",
+      "purpose": "Let a real falling chart carry the loss; no cat over it.",
+      "emotion": "sad",
+      "viewerFocus": "a red market chart collapsing",
+      "visualGrammar": "PHOTO_EVIDENCE",
+      "sourceRange": {
+        "startWord": 17,
+        "endWord": 38,
+        "quoteChecksum": "26cbd1dc93b362d21ebaf2ba78f22452a516888e3dd85e991c6d86cb1d355b5e"
+      },
+      "heroVisual": false,
+      "slots": {
+        "photo": "backgrounds/evidence-market-pexels-10653886.jpg",
+        "caption": "Hàng trăm tỷ USD bốc hơi"
+      },
+      "visualRegister": "photo_broll",
+      "semanticVisual": {
+        "subject": "a red market chart collapsing",
+        "action": "Let a real falling chart carry the loss; no cat over it.",
+        "takeaway": "a red market chart collapsing"
+      },
+      "focalType": "photo",
+      "silentFrameTakeaway": "a red market chart collapsing",
+      "focalOccupancyTarget": 0.18,
+      "photoTreatment": "full_bleed",
+      "visualFingerprint": "PHOTO_EVIDENCE|photo_broll|photo|photo|prop|medium|none|none|full_bleed",
+      "assetRequests": [
+        {
+          "role": "photo",
+          "slot": "photo",
+          "query": "backgrounds/evidence-market-pexels-10653886.jpg",
+          "requiredTags": [],
+          "preferredAssetId": "backgrounds/evidence-market-pexels-10653886.jpg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "photo": "backgrounds/evidence-market-pexels-10653886.jpg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:PHOTO_EVIDENCE",
+        "register:photo_broll",
+        "asset:backgrounds/evidence-market-pexels-10653886.jpg"
+      ]
+    },
+    {
+      "id": "scene-003",
+      "narration": "Điều đáng chú ý là rất nhiều nhà đầu tư đã dùng đòn bẩy ở mức rất cao, cao đến mức một số công ty chứng khoán phải tạm dừng cho vay vì đã chạm trần hạn mức.",
+      "purpose": "The surprising detail: brokers hit their lending ceiling.",
+      "emotion": "concern",
+      "viewerFocus": "brokers stopped lending",
+      "visualGrammar": "EVIDENCE",
+      "sourceRange": {
+        "startWord": 39,
+        "endWord": 76,
+        "quoteChecksum": "f4fe96fd8b4ccb2e5b5b1e92f70ba8b851375abe383ef8fadc8484f9fc0071ff"
+      },
+      "heroVisual": false,
+      "slots": {
+        "title": "CHẠM TRẦN CHO VAY",
+        "body": "Một số công ty chứng khoán phải tạm dừng cho vay margin"
+      },
+      "visualRegister": "evidence",
+      "semanticVisual": {
+        "subject": "brokers stopped lending",
+        "action": "The surprising detail: brokers hit their lending ceiling.",
+        "takeaway": "brokers stopped lending"
+      },
+      "focalType": "evidence",
+      "silentFrameTakeaway": "brokers stopped lending",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "EVIDENCE|evidence|evidence|graphic||medium|none|none|none",
+      "assetRequests": [],
+      "resolvedAssets": {},
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:EVIDENCE",
+        "register:evidence"
+      ]
+    },
+    {
+      "id": "scene-004",
+      "narration": "Nhắc tới Hàn Quốc, người ta nghĩ ngay tới kim chi, phim tình cảm và các anh oppa. Nhưng ở đó còn một chuyện đau đầu hơn: ngày càng nhiều người tin rằng đầu tư không còn là chuyện tích lũy lâu dài, mà là con đường ngắn nhất để đổi đời.",
+      "purpose": "Contrast the cute Korea image with the investing obsession.",
+      "emotion": "sarcastic",
+      "viewerFocus": "investing as a lucky shortcut",
+      "visualGrammar": "CHAR_PROP",
+      "sourceRange": {
+        "startWord": 77,
+        "endWord": 128,
+        "quoteChecksum": "991348f4b02ac2ba545982aa4874951301114df417d59314409f5788849ea152"
+      },
+      "heroVisual": false,
+      "slots": {
+        "who": "characters/cat_talk",
+        "prop": "props/clover",
+        "label": "Đầu tư để đổi đời?"
+      },
+      "visualRegister": "character_action",
+      "semanticVisual": {
+        "subject": "investing as a lucky shortcut",
+        "action": "Contrast the cute Korea image with the investing obsession.",
+        "takeaway": "investing as a lucky shortcut"
+      },
+      "focalType": "character_action",
+      "silentFrameTakeaway": "investing as a lucky shortcut",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "một chuyện đau đầu hơn",
+          "importance": 0.6,
+          "kind": "turn",
+          "action": "swap_pose",
+          "targetSlot": "who",
+          "targetAssetId": "characters/cat_think"
+        },
+        {
+          "text": "con đường ngắn nhất để đổi đời",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "targetAssetId": "finance/trending_up"
+        }
+      ],
+      "visualFingerprint": "CHAR_PROP|character_action|character_action|graphic|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_talk",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_talk",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "prop",
+          "query": "props/clover",
+          "requiredTags": [],
+          "preferredAssetId": "props/clover",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_talk",
+        "prop": "props/clover"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:CHAR_PROP",
+        "register:character_action",
+        "asset:characters/cat_talk",
+        "asset:props/clover"
+      ]
+    },
+    {
+      "id": "scene-005",
+      "narration": "Cổ phiếu, coin, bất động sản, thứ gì có khả năng tăng giá đều có người lao vào.",
+      "purpose": "Name the three things people pile into.",
+      "emotion": "urgent",
+      "viewerFocus": "stocks, coin, real estate",
+      "visualGrammar": "ICON_TRIPLE",
+      "sourceRange": {
+        "startWord": 129,
+        "endWord": 146,
+        "quoteChecksum": "76504cc755c5686fed89f65e18fab1a5ccb1f9821861753b232248ab9e377d4f"
+      },
+      "heroVisual": false,
+      "slots": {
+        "items": "Cổ phiếu|Coin|Bất động sản",
+        "icons": "finance/stock|finance/crypto|finance/house"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "stocks, coin, real estate",
+        "action": "Name the three things people pile into.",
+        "takeaway": "stocks, coin, real estate"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "stocks, coin, real estate",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "coin",
+          "importance": 0.5,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "bất động sản",
+          "importance": 0.5,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "ICON_TRIPLE|infographic|diagram|graphic|prop,prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/stock",
+          "requiredTags": [],
+          "preferredAssetId": "finance/stock",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "finance/crypto",
+          "requiredTags": [],
+          "preferredAssetId": "finance/crypto",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon2",
+          "query": "finance/house",
+          "requiredTags": [],
+          "preferredAssetId": "finance/house",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "icon0": "finance/stock",
+        "icon1": "finance/crypto",
+        "icon2": "finance/house"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:ICON_TRIPLE",
+        "register:infographic",
+        "asset:finance/stock",
+        "asset:finance/crypto",
+        "asset:finance/house"
+      ]
+    },
+    {
+      "id": "scene-006",
+      "narration": "Và thứ khiến cuộc chơi này nguy hiểm hơn rất nhiều là margin, nói đơn giản là tiền vay để đầu tư.",
+      "purpose": "Introduce margin as the dangerous ingredient.",
+      "emotion": "concern",
+      "viewerFocus": "borrowed money",
+      "visualGrammar": "CHAR_PROP",
+      "sourceRange": {
+        "startWord": 147,
+        "endWord": 168,
+        "quoteChecksum": "55d7dc44b4bb98f28790617689f8567d6ee62d0bf3535703de4cd30a78e49b00"
+      },
+      "heroVisual": false,
+      "slots": {
+        "who": "characters/cat_investor_contract",
+        "prop": "finance/money",
+        "label": "Margin = tiền vay để đầu tư"
+      },
+      "visualRegister": "character_action",
+      "semanticVisual": {
+        "subject": "borrowed money",
+        "action": "Introduce margin as the dangerous ingredient.",
+        "takeaway": "borrowed money"
+      },
+      "focalType": "character_action",
+      "silentFrameTakeaway": "borrowed money",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "tiền vay để đầu tư",
+          "importance": 0.8,
+          "kind": "keyword",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "targetAssetId": "finance/loan"
+        }
+      ],
+      "visualFingerprint": "CHAR_PROP|character_action|character_action|graphic|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_investor_contract",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_investor_contract",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "prop",
+          "query": "finance/money",
+          "requiredTags": [],
+          "preferredAssetId": "finance/money",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_investor_contract",
+        "prop": "finance/money"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:CHAR_PROP",
+        "register:character_action",
+        "asset:characters/cat_investor_contract",
+        "asset:finance/money"
+      ]
+    },
+    {
+      "id": "scene-007",
+      "narration": "Nhưng vì sao chuyện này lại xảy ra ở một nền kinh tế lớn hàng đầu châu Á, từng trải qua không ít khủng hoảng tài chính, với một thế hệ nổi tiếng vì tính cạnh tranh và kỷ luật?",
+      "purpose": "Establish Korea as a mature, disciplined economy — the paradox.",
+      "emotion": "curious",
+      "viewerFocus": "Seoul skyline",
+      "visualGrammar": "PHOTO_EVIDENCE",
+      "sourceRange": {
+        "startWord": 169,
+        "endWord": 208,
+        "quoteChecksum": "bbcda9d27f7d421388134e05e008057884916339fec4d30dd778628a0f64cf5b"
+      },
+      "heroVisual": false,
+      "slots": {
+        "photo": "backgrounds/urban_apartments.jpg",
+        "caption": "Nền kinh tế lớn hàng đầu châu Á"
+      },
+      "visualRegister": "photo_broll",
+      "semanticVisual": {
+        "subject": "Seoul skyline",
+        "action": "Establish Korea as a mature, disciplined economy — the paradox.",
+        "takeaway": "Seoul skyline"
+      },
+      "focalType": "photo",
+      "silentFrameTakeaway": "Seoul skyline",
+      "focalOccupancyTarget": 0.18,
+      "photoTreatment": "full_bleed",
+      "visualFingerprint": "PHOTO_EVIDENCE|photo_broll|photo|photo|prop|medium|none|none|full_bleed",
+      "assetRequests": [
+        {
+          "role": "photo",
+          "slot": "photo",
+          "query": "backgrounds/urban_apartments.jpg",
+          "requiredTags": [],
+          "preferredAssetId": "backgrounds/urban_apartments.jpg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "photo": "backgrounds/urban_apartments.jpg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:PHOTO_EVIDENCE",
+        "register:photo_broll",
+        "asset:backgrounds/urban_apartments.jpg"
+      ]
+    },
+    {
+      "id": "scene-008",
+      "narration": "Vì sao nhiều người sẵn sàng vay tiền để đặt cược vào thị trường? Và vì sao đòn bẩy lại phổ biến đến thế?",
+      "purpose": "State the two questions the video answers.",
+      "emotion": "curious",
+      "viewerFocus": "the two questions",
+      "visualGrammar": "QA_REVEAL",
+      "sourceRange": {
+        "startWord": 209,
+        "endWord": 232,
+        "quoteChecksum": "1165cca5e4bbbf7c679db001ae23ac19db2f6bd717a374136ea6ebb2414836e0"
+      },
+      "heroVisual": false,
+      "slots": {
+        "q": "Vì sao sẵn sàng vay để đặt cược?",
+        "a": "Vì sao đòn bẩy phổ biến đến thế?",
+        "who": "characters/cat_shrug"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "the two questions",
+        "action": "State the two questions the video answers.",
+        "takeaway": "the two questions"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "the two questions",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "Và vì sao đòn bẩy",
+          "importance": 0.6,
+          "kind": "turn",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "QA_REVEAL|infographic|diagram|graphic|actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_shrug",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_shrug",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_shrug"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:QA_REVEAL",
+        "register:infographic",
+        "asset:characters/cat_shrug"
+      ]
+    },
+    {
+      "id": "scene-009",
+      "narration": "Tôi là Mèo, và đây là câu chuyện về cơn sốt đòn bẩy của Hàn Quốc.",
+      "purpose": "Short channel ident after the hook.",
+      "emotion": "happy",
+      "viewerFocus": "the host in the library",
+      "visualGrammar": "TABLEAU",
+      "sourceRange": {
+        "startWord": 233,
+        "endWord": 248,
+        "quoteChecksum": "6ac3a95e82ed8ecd771d911069003de26b69b4d558fbb15b8970f082ded73886"
+      },
+      "heroVisual": false,
+      "slots": {
+        "stage": "assets/scenes/library.svg",
+        "who": "host",
+        "anchorA": "table",
+        "prop": "props/book",
+        "propPlacement": "right",
+        "caption": "Cơn sốt đòn bẩy Hàn Quốc"
+      },
+      "visualRegister": "full_tableau",
+      "semanticVisual": {
+        "subject": "the host in the library",
+        "action": "Short channel ident after the hook.",
+        "takeaway": "the host in the library"
+      },
+      "focalType": "full_scene",
+      "silentFrameTakeaway": "the host in the library",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "TABLEAU|full_tableau|full_scene|stage|prop,prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_explain",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_explain",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "prop",
+          "query": "props/book",
+          "requiredTags": [],
+          "preferredAssetId": "props/book",
+          "allowGenerate": false
+        },
+        {
+          "role": "stage",
+          "slot": "stage",
+          "query": "assets/scenes/library.svg",
+          "requiredTags": [],
+          "preferredAssetId": "assets/scenes/library.svg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_explain",
+        "prop": "props/book",
+        "stage": "assets/scenes/library.svg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:TABLEAU",
+        "register:full_tableau",
+        "asset:characters/cat_explain",
+        "asset:props/book",
+        "asset:assets/scenes/library.svg"
+      ]
+    },
+    {
+      "id": "scene-010",
+      "narration": "Trước hết, ôn lại một chút. Margin, hay giao dịch ký quỹ, nói đơn giản là vay tiền từ công ty chứng khoán để mua thêm cổ phiếu.",
+      "purpose": "Define margin in a classroom beat.",
+      "emotion": "neutral",
+      "viewerFocus": "borrow from the broker to buy more shares",
+      "visualGrammar": "TABLEAU",
+      "sourceRange": {
+        "startWord": 249,
+        "endWord": 276,
+        "quoteChecksum": "9c116a1578bae60f5d619a91ebb73b333076c0e834fdcb0e7e1ca1c95261817e"
+      },
+      "heroVisual": false,
+      "slots": {
+        "stage": "assets/scenes/classroom.svg",
+        "who": "teacher",
+        "anchorA": "board",
+        "prop": "finance/loan",
+        "propPlacement": "right",
+        "caption": "Margin là gì?"
+      },
+      "visualRegister": "full_tableau",
+      "semanticVisual": {
+        "subject": "borrow from the broker to buy more shares",
+        "action": "Define margin in a classroom beat.",
+        "takeaway": "borrow from the broker to buy more shares"
+      },
+      "focalType": "full_scene",
+      "silentFrameTakeaway": "borrow from the broker to buy more shares",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "mua thêm cổ phiếu",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "targetAssetId": "finance/stock"
+        }
+      ],
+      "visualFingerprint": "TABLEAU|full_tableau|full_scene|stage|prop,prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_teacher",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_teacher",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "prop",
+          "query": "finance/loan",
+          "requiredTags": [],
+          "preferredAssetId": "finance/loan",
+          "allowGenerate": false
+        },
+        {
+          "role": "stage",
+          "slot": "stage",
+          "query": "assets/scenes/classroom.svg",
+          "requiredTags": [],
+          "preferredAssetId": "assets/scenes/classroom.svg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_teacher",
+        "prop": "finance/loan",
+        "stage": "assets/scenes/classroom.svg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "asset:characters/cat_teacher",
+        "asset:finance/loan",
+        "asset:assets/scenes/classroom.svg"
+      ]
+    },
+    {
+      "id": "scene-011",
+      "narration": "Ví dụ bạn có 100 triệu, công ty chứng khoán cho bạn vay thêm 100 triệu nữa. Thay vì mua 100 triệu tiền cổ phiếu, giờ bạn mua được 200 triệu.",
+      "purpose": "Worked example: own capital vs buying power.",
+      "emotion": "neutral",
+      "viewerFocus": "100 triệu becomes 200 triệu",
+      "visualGrammar": "COMPARE",
+      "sourceRange": {
+        "startWord": 277,
+        "endWord": 307,
+        "quoteChecksum": "6f93ae5b4c8dc8ad327b2c314579028e4b0480b2f00807d5b5ae945daa9b5ad7"
+      },
+      "heroVisual": false,
+      "slots": {
+        "left": "Vốn: 100 triệu",
+        "right": "Sức mua: 200 triệu",
+        "leftAsset": "finance/wallet",
+        "rightAsset": "finance/money"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "100 triệu becomes 200 triệu",
+        "action": "Worked example: own capital vs buying power.",
+        "takeaway": "100 triệu becomes 200 triệu"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "100 triệu becomes 200 triệu",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "giờ bạn mua được 200 triệu",
+          "importance": 0.8,
+          "kind": "number",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "COMPARE|infographic|diagram|graphic|prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "leftAsset",
+          "query": "finance/wallet",
+          "requiredTags": [],
+          "preferredAssetId": "finance/wallet",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "rightAsset",
+          "query": "finance/money",
+          "requiredTags": [],
+          "preferredAssetId": "finance/money",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "leftAsset": "finance/wallet",
+        "rightAsset": "finance/money"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:COMPARE",
+        "register:infographic",
+        "asset:finance/wallet",
+        "asset:finance/money"
+      ]
+    },
+    {
+      "id": "scene-012",
+      "narration": "Nếu cổ phiếu tăng 10%, bạn lãi khoảng 20 triệu thay vì 10 triệu. Về cơ bản, chỉ có vậy.",
+      "purpose": "The upside: gains double.",
+      "emotion": "happy",
+      "viewerFocus": "+20 triệu",
+      "visualGrammar": "STAT_REVEAL",
+      "sourceRange": {
+        "startWord": 308,
+        "endWord": 327,
+        "quoteChecksum": "c4c77ff413b7325032575fefa64753bf81a38a6173cf14be134e71e62c772013"
+      },
+      "heroVisual": false,
+      "slots": {
+        "stat": "+20 TRIỆU",
+        "anchor": "finance/profit",
+        "who": "characters/cat_happy",
+        "caption": "Tăng 10% → lãi gấp đôi"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "+20 triệu",
+        "action": "The upside: gains double.",
+        "takeaway": "+20 triệu"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "+20 triệu",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "STAT_REVEAL|infographic|diagram|graphic|actor,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_happy",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_happy",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "anchor",
+          "query": "finance/profit",
+          "requiredTags": [],
+          "preferredAssetId": "finance/profit",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_happy",
+        "anchor": "finance/profit"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:STAT_REVEAL",
+        "asset:characters/cat_happy",
+        "asset:finance/profit"
+      ]
+    },
+    {
+      "id": "scene-013",
+      "narration": "Nhưng thị trường đâu chỉ đi lên. Nếu cổ phiếu giảm 10%, khoản lỗ của bạn cũng nhân đôi, trong khi tiền vay vẫn phải trả và lãi vay vẫn phải đóng đủ.",
+      "purpose": "The flip: losses double and the debt stays.",
+      "emotion": "sad",
+      "viewerFocus": "loss doubled, debt still due",
+      "visualGrammar": "CHAR_PROP",
+      "sourceRange": {
+        "startWord": 328,
+        "endWord": 360,
+        "quoteChecksum": "d40a998ce88a71113d6a91514c06497d4612ba3c58f540b3b5ad3626689c608e"
+      },
+      "heroVisual": false,
+      "slots": {
+        "who": "characters/cat_sad",
+        "prop": "finance/loss",
+        "label": "Giảm 10% → lỗ gấp đôi"
+      },
+      "visualRegister": "character_action",
+      "semanticVisual": {
+        "subject": "loss doubled, debt still due",
+        "action": "The flip: losses double and the debt stays.",
+        "takeaway": "loss doubled, debt still due"
+      },
+      "focalType": "character_action",
+      "silentFrameTakeaway": "loss doubled, debt still due",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "tiền vay vẫn phải trả",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "targetAssetId": "finance/debt"
+        }
+      ],
+      "visualFingerprint": "CHAR_PROP|character_action|character_action|graphic|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_sad",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_sad",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "prop",
+          "query": "finance/loss",
+          "requiredTags": [],
+          "preferredAssetId": "finance/loss",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_sad",
+        "prop": "finance/loss"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:CHAR_PROP",
+        "register:character_action",
+        "asset:characters/cat_sad",
+        "asset:finance/loss"
+      ]
+    },
+    {
+      "id": "scene-014",
+      "narration": "Margin giống như gắn động cơ xe đua vào danh mục đầu tư của bạn. Chạy đúng hướng thì rất đã, nhưng chỉ cần cua gấp một phát là văng khỏi đường đua.",
+      "purpose": "Race-engine metaphor: fast when right, crash on a sharp turn.",
+      "emotion": "concern",
+      "viewerFocus": "speed then crash",
+      "visualGrammar": "VISUAL_METAPHOR",
+      "sourceRange": {
+        "startWord": 361,
+        "endWord": 393,
+        "quoteChecksum": "db8d53e676bad393aaee7196bd9f85392f089bc8c15f8a2350cf783de2b6d82b"
+      },
+      "heroVisual": false,
+      "slots": {
+        "setup": "Gắn động cơ đua cho danh mục",
+        "payoff": "Cua gấp là văng khỏi đường",
+        "leftAsset": "finance/trending_up",
+        "rightAsset": "finance/trending_down"
+      },
+      "visualRegister": "visual_gag",
+      "semanticVisual": {
+        "subject": "speed then crash",
+        "action": "Race-engine metaphor: fast when right, crash on a sharp turn.",
+        "takeaway": "speed then crash"
+      },
+      "focalType": "visual_gag",
+      "silentFrameTakeaway": "speed then crash",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "chỉ cần cua gấp một phát",
+          "importance": 0.8,
+          "kind": "turn",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "VISUAL_METAPHOR|visual_gag|visual_gag|graphic|prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "leftAsset",
+          "query": "finance/trending_up",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_up",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "rightAsset",
+          "query": "finance/trending_down",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_down",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "leftAsset": "finance/trending_up",
+        "rightAsset": "finance/trending_down"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:VISUAL_METAPHOR",
+        "register:visual_gag",
+        "asset:finance/trending_up",
+        "asset:finance/trending_down"
+      ]
+    },
+    {
+      "id": "scene-015",
+      "narration": "Và thứ nguy hiểm nhất gọi là margin call, hay lệnh gọi ký quỹ.",
+      "purpose": "Name the most dangerous mechanism.",
+      "emotion": "surprise",
+      "viewerFocus": "MARGIN CALL",
+      "visualGrammar": "SOLO",
+      "sourceRange": {
+        "startWord": 394,
+        "endWord": 407,
+        "quoteChecksum": "5a8d0c1eb3dcd5a77347fd9838ed16b12ac05c8d011c328b4c35fbbc2bb063e7"
+      },
+      "heroVisual": false,
+      "slots": {
+        "who": "characters/cat_surprised",
+        "keyword": "MARGIN CALL",
+        "prop": "finance/warning"
+      },
+      "visualRegister": "character_action",
+      "semanticVisual": {
+        "subject": "MARGIN CALL",
+        "action": "Name the most dangerous mechanism.",
+        "takeaway": "MARGIN CALL"
+      },
+      "focalType": "character_action",
+      "silentFrameTakeaway": "MARGIN CALL",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "SOLO|character_action|character_action|graphic|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_surprised",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_surprised",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "prop",
+          "query": "finance/warning",
+          "requiredTags": [],
+          "preferredAssetId": "finance/warning",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_surprised",
+        "prop": "finance/warning"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:SOLO",
+        "register:character_action",
+        "asset:characters/cat_surprised",
+        "asset:finance/warning"
+      ]
+    },
+    {
+      "id": "scene-016",
+      "narration": "Khi tài sản trong tài khoản giảm xuống dưới mức an toàn, công ty chứng khoán sẽ yêu cầu bạn nộp thêm tiền. Nếu không nộp kịp, họ có quyền bán cổ phiếu của bạn để thu hồi khoản vay, bất kể lúc đó giá đang đẹp hay xấu.",
+      "purpose": "Act out the margin call between broker and investor.",
+      "emotion": "urgent",
+      "viewerFocus": "broker demands cash, investor cannot pay",
+      "visualGrammar": "DIALOGUE_QA",
+      "sourceRange": {
+        "startWord": 408,
+        "endWord": 456,
+        "quoteChecksum": "47ab1946b880adc11cfcd228c6c29e82f5972417afcbff330940fb31e4818997"
+      },
+      "heroVisual": false,
+      "slots": {
+        "asker": "broker",
+        "answerer": "investor",
+        "askerText": "Nộp thêm tiền ngay!",
+        "answererText": "Tôi chưa xoay kịp…",
+        "stage": "assets/scenes/boardroom.svg",
+        "anchorA": "seat_left",
+        "anchorB": "seat_right"
+      },
+      "visualRegister": "character_action",
+      "semanticVisual": {
+        "subject": "broker demands cash, investor cannot pay",
+        "action": "Act out the margin call between broker and investor.",
+        "takeaway": "broker demands cash, investor cannot pay"
+      },
+      "focalType": "character_action",
+      "silentFrameTakeaway": "broker demands cash, investor cannot pay",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "Nếu không nộp kịp",
+          "importance": 0.7,
+          "kind": "turn",
+          "action": "handoff",
+          "targetSlot": "answerer"
+        },
+        {
+          "text": "bán cổ phiếu của bạn",
+          "importance": 0.8,
+          "kind": "keyword",
+          "action": "swap_pose",
+          "targetSlot": "answerer",
+          "targetAssetId": "characters/cat_investor_panic"
+        }
+      ],
+      "visualFingerprint": "DIALOGUE_QA|character_action|character_action|stage|actor,actor,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "asker",
+          "query": "characters/cat_business",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_business",
+          "allowGenerate": false
+        },
+        {
+          "role": "character",
+          "slot": "answerer",
+          "query": "characters/cat_investor_phone",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_investor_phone",
+          "allowGenerate": false
+        },
+        {
+          "role": "stage",
+          "slot": "stage",
+          "query": "assets/scenes/boardroom.svg",
+          "requiredTags": [],
+          "preferredAssetId": "assets/scenes/boardroom.svg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "asker": "characters/cat_business",
+        "answerer": "characters/cat_investor_phone",
+        "stage": "assets/scenes/boardroom.svg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:DIALOGUE_QA",
+        "asset:characters/cat_business",
+        "asset:characters/cat_investor_phone",
+        "asset:assets/scenes/boardroom.svg"
+      ]
+    },
+    {
+      "id": "scene-017",
+      "narration": "Vấn đề nằm ở đây. Trong một thị trường lao dốc, hàng chục nghìn người có thể cùng nhận margin call. Mọi người cùng bán thì giá càng giảm mạnh, mà giá càng giảm thì càng nhiều người lại bị margin call.",
+      "purpose": "The feedback loop: price falls → margin calls → forced selling.",
+      "emotion": "urgent",
+      "viewerFocus": "the self-feeding loop",
+      "visualGrammar": "DIAGRAM",
+      "sourceRange": {
+        "startWord": 457,
+        "endWord": 498,
+        "quoteChecksum": "2cf148b2884befed79c84619b8b7b8a5c51dfa07c89b911f6e223862a0a2aff3"
+      },
+      "heroVisual": false,
+      "slots": {
+        "items": "Giá giảm|Margin call|Bán tháo",
+        "icons": "finance/trending_down|finance/warning|finance/loss"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "the self-feeding loop",
+        "action": "The feedback loop: price falls → margin calls → forced selling.",
+        "takeaway": "the self-feeding loop"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "the self-feeding loop",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "cùng nhận margin call",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "Mọi người cùng bán",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "DIAGRAM|infographic|diagram|graphic|prop,prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/trending_down",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_down",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "finance/warning",
+          "requiredTags": [],
+          "preferredAssetId": "finance/warning",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon2",
+          "query": "finance/loss",
+          "requiredTags": [],
+          "preferredAssetId": "finance/loss",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "icon0": "finance/trending_down",
+        "icon1": "finance/warning",
+        "icon2": "finance/loss"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:DIAGRAM",
+        "register:infographic",
+        "asset:finance/trending_down",
+        "asset:finance/warning",
+        "asset:finance/loss"
+      ]
+    },
+    {
+      "id": "scene-018",
+      "narration": "Giống như một hàng người đứng trên cầu thang: chỉ cần một người ngã, rất nhiều người phía sau sẽ ngã theo.",
+      "purpose": "Staircase metaphor: one falls, many follow.",
+      "emotion": "sad",
+      "viewerFocus": "a chain of falls",
+      "visualGrammar": "VISUAL_METAPHOR",
+      "sourceRange": {
+        "startWord": 499,
+        "endWord": 520,
+        "quoteChecksum": "9fe3615cd69c612b99f5d71f76213462d464903fa92cce2713abd631a0c58251"
+      },
+      "heroVisual": false,
+      "slots": {
+        "setup": "Một người ngã",
+        "payoff": "Cả hàng ngã theo",
+        "leftAsset": "characters/cat_investor_panic",
+        "rightAsset": "people/person"
+      },
+      "visualRegister": "visual_gag",
+      "semanticVisual": {
+        "subject": "a chain of falls",
+        "action": "Staircase metaphor: one falls, many follow.",
+        "takeaway": "a chain of falls"
+      },
+      "focalType": "visual_gag",
+      "silentFrameTakeaway": "a chain of falls",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "rất nhiều người phía sau",
+          "importance": 0.7,
+          "kind": "turn",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "VISUAL_METAPHOR|visual_gag|visual_gag|graphic|prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "leftAsset",
+          "query": "characters/cat_investor_panic",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_investor_panic",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "rightAsset",
+          "query": "people/person",
+          "requiredTags": [],
+          "preferredAssetId": "people/person",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "leftAsset": "characters/cat_investor_panic",
+        "rightAsset": "people/person"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:VISUAL_METAPHOR",
+        "register:visual_gag",
+        "asset:characters/cat_investor_panic",
+        "asset:people/person"
+      ]
+    },
+    {
+      "id": "scene-019",
+      "narration": "Và đó chính xác là những gì đã xảy ra tại Hàn Quốc năm nay.",
+      "purpose": "Close the loop back to the crash from the cold open.",
+      "emotion": "sad",
+      "viewerFocus": "the crash chart",
+      "visualGrammar": "PHOTO_EVIDENCE",
+      "sourceRange": {
+        "startWord": 521,
+        "endWord": 535,
+        "quoteChecksum": "debe040e143825ef40f3ba6dc260978ac0fff6e6ca4260ccc3c19d44d8a2119f"
+      },
+      "heroVisual": false,
+      "slots": {
+        "photo": "backgrounds/market_monitor.jpg",
+        "caption": "Hàn Quốc · 2026"
+      },
+      "visualRegister": "photo_broll",
+      "semanticVisual": {
+        "subject": "the crash chart",
+        "action": "Close the loop back to the crash from the cold open.",
+        "takeaway": "the crash chart"
+      },
+      "focalType": "photo",
+      "silentFrameTakeaway": "the crash chart",
+      "focalOccupancyTarget": 0.18,
+      "photoTreatment": "full_bleed",
+      "visualFingerprint": "PHOTO_EVIDENCE|photo_broll|photo|photo|prop|medium|none|none|full_bleed",
+      "assetRequests": [
+        {
+          "role": "photo",
+          "slot": "photo",
+          "query": "backgrounds/market_monitor.jpg",
+          "requiredTags": [],
+          "preferredAssetId": "backgrounds/market_monitor.jpg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "photo": "backgrounds/market_monitor.jpg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:PHOTO_EVIDENCE",
+        "register:photo_broll",
+        "asset:backgrounds/market_monitor.jpg"
+      ]
+    }
+  ]
+}
