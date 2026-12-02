@@ -20,6 +20,11 @@ khi toàn bộ audit pass, và promotion có rollback. Sau render tự chạy:
 - visual audit bỏ subtitle band;
 - thresholds edge `0.16`, saturation `0.15`, near duplicate `22%`.
 
+**Project lean** (`QUALITY_PROFILE = "lean"`): chỉ gate kỹ thuật chặn
+(`LEAN_HARD_RULES`); điểm đạo diễn, pixel visual audit và saturation in ra như
+tham khảo, report ghi `qualityProfile: "lean"`. Duyệt contact sheet trước khi render.
+`--strict` ép lại profile strict.
+
 Các flag `--skip-quality`, `--skip-validate`, `--skip-visual-audit` chỉ dành cho
 diagnostic, không dùng để xuất bản.
 

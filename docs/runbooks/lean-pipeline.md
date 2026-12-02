@@ -1,4 +1,4 @@
-# Lean pipeline (quality profile `lean`)
+# Lean pipeline (quality profile `lean`) — default for new videos
 
 **Why it exists.** Since about video-007, about 105 aesthetic heuristics have been
 blocking gates, and chunks are attested one at a time. The authoring agent began
@@ -29,7 +29,15 @@ frames (contact sheets).
    - Semantic metadata (`visualRegister`, `semanticVisual`, `focalType`,
      `silentFrameTakeaway`, `focalOccupancyTarget`), `VISUAL_TREATMENT_PLAN` and
      `SECTIONS` are optional.
-3. **Build, then voice and align:**
+3. **Run the pipeline in one command** (build → TTS with retry → align → compile → contact sheets):
+   ```bash
+   npm run lean -- --project <id>                  # full run, stops before render
+   npm run lean -- --project <id> --to build       # quick source check while authoring
+   npm run lean -- --project <id> --from build     # after a storyboard fix (TTS/alignment cached)
+   ```
+   The manual commands it runs are listed below for debugging a single stage.
+
+   **Build, then voice and align (manual equivalent):**
    ```bash
    npx ts-node scripts/build-storyboard.ts --project <id>
    npx ts-node scripts/storyboard-to-tts.ts --storyboard projects/<id>/storyboard.json
@@ -52,7 +60,8 @@ frames (contact sheets).
    npm run contact-sheet -- --project <id>            # ~1 s per still
    npm run contact-sheet -- --project <id> --scene scene-007,scene-012   # after a fix
    ```
-   Open `diagnostics/<id>/contact/sheet-*.png` and check each scene:
+   Hand the sheets to the `visual-reviewer` subagent (`.claude/agents/visual-reviewer.md`,
+   fresh context, read-only) or open `diagnostics/<id>/contact/sheet-*.png` yourself and check each scene:
    - Does the picture say what the sentence says?
    - Is a character present and reacting where it should be?
    - Is anything cropped, overlapping or covered (a card over the cat)?

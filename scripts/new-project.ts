@@ -148,33 +148,51 @@ except:
   }
 }
 
+// Lean scaffold (default profile for new videos): script.txt starts as a copy
+// of the transcript for editing, plus a storyboard-data.ts skeleton. Never
+// overwrite authored files that already exist.
+const transcriptFile = path.join(projectPath, "transcript.txt");
+const scriptFile = path.join(projectPath, "script.txt");
+if (fs.existsSync(transcriptFile) && !fs.existsSync(scriptFile)) {
+  fs.copyFileSync(transcriptFile, scriptFile);
+  console.log(`✓ Created script.txt (copy of transcript — edit it before authoring)`);
+}
+const storyboardSource = path.join(projectPath, "storyboard-data.ts");
+if (!fs.existsSync(storyboardSource)) {
+  fs.writeFileSync(storyboardSource, [
+    `// Lean profile: narration comes from script.txt; one scene = one whole idea.`,
+    `// Guide: CLAUDE.md "Viết storyboard"; example: projects/video-011-lean-han-quoc/storyboard-data.ts`,
+    `import type { LeanAuthoredScene } from "../../src/types/storyboard";`,
+    ``,
+    `export const QUALITY_PROFILE = "lean";`,
+    ``,
+    `export const CAST = {`,
+    `  host: { src: "characters/cat_explain", poseFamily: "narrator" as const },`,
+    `};`,
+    ``,
+    `export const SCENES: LeanAuthoredScene[] = [`,
+    `  // { marker: "<verbatim phrase from script.txt>", grammar: "...", emotion: "...",`,
+    `  //   purpose: "...", viewerFocus: "...", slots: { ... } },`,
+    `];`,
+    ``,
+  ].join("\n"));
+  console.log(`✓ Created storyboard-data.ts (lean skeleton)`);
+}
+
 // Create .gitkeep
 fs.writeFileSync(path.join(projectPath, ".gitkeep"), "");
 
 // Update metadata
 fs.writeFileSync(path.join(projectPath, "metadata.json"), JSON.stringify(metadata, null, 2));
 
-console.log(`\n✅ Project created: ${projectPath}`);
-console.log(`\n📋 Project structure:`);
-console.log(`   ${projectPath}/`);
-console.log(`   ├── metadata.json`);
-console.log(`   ├── project.json`);
-if (idea) console.log(`   ├── idea.txt`);
-if (transcript || url) console.log(`   ├── transcript.txt`);
-console.log(`   ├── storyboard.json (authored later)`);
-console.log(`   ├── timeline.json (compiled after measured TTS)`);
-console.log(`   └── output/${videoId}/video.mp4 (rendered later)`);
-
-console.log(`\n🚀 Next steps:`);
+console.log(`\n✅ Project created: ${projectPath} (lean profile)`);
+console.log(`\n🚀 Next steps (CLAUDE.md → Quy trình lean):`);
 if (!transcript && !url && idea) {
-  console.log(`   1. Edit/write transcript: ${projectPath}/transcript.txt`);
-  console.log(`   2. Author ${projectPath}/storyboard-data.ts scene-by-scene`);
+  console.log(`   1. Write the narration: ${projectPath}/script.txt (from idea.txt)`);
 } else {
-  console.log(`   1. Author ${projectPath}/storyboard-data.ts scene-by-scene`);
+  console.log(`   1. Edit ${projectPath}/script.txt: fix ASR errors, cut filler, cold-open hook`);
 }
-console.log(`   2. npx ts-node scripts/build-storyboard.ts --project ${videoId}`);
-console.log(`   3. Generate measured TTS + word alignment`);
-console.log(`   4. Compile storyboard with durations.json + words.json`);
-console.log(`   5. npm run validate -- projects/${videoId}/timeline.json`);
-console.log(`   6. npm run quality -- projects/${videoId}/timeline.json`);
-console.log(`   7. npm run render -- --project ${videoId}`);
+console.log(`   2. Author ${projectPath}/storyboard-data.ts — one scene per whole idea`);
+console.log(`   3. npm run lean -- --project ${videoId}      (build → TTS → align → compile → contact sheet)`);
+console.log(`   4. Review diagnostics/${videoId}/contact/sheet-*.png, fix, re-run with --from build`);
+console.log(`   5. npm run render -- --project ${videoId}`);

@@ -21,6 +21,7 @@ import { loadTimeline } from "../src/engine/loadTimeline";
 import { checkSpatialIntegrity, formatSpatialIntegrityReport } from "../src/engine/spatialIntegrity";
 import { assertTimelineAssetStyle } from "../src/engine/assetStyle";
 import { loadLocalEnvironment } from "./load-env";
+import { applyLeanProfile, qualityProfileOf } from "../src/ai/leanProfile";
 
 loadLocalEnvironment();
 
@@ -63,7 +64,12 @@ if (autoFix && Array.isArray(timeline.scenes)) {
   }
 }
 
-const report = runQualityCheck(timeline, timelinePath);
+// Lean timelines: every issue is still reported, but only LEAN_HARD_RULES
+// (technical defects) block; aesthetic findings print as [advisory] MINORs.
+const lean = qualityProfileOf(timeline) === "lean" && !args.includes("--strict");
+const rawReport = runQualityCheck(timeline, timelinePath);
+const report = lean ? applyLeanProfile(rawReport) : rawReport;
+if (lean) console.log("ℹ️  Lean profile: only technical rules block; aesthetic findings are advisory (--strict to enforce).\n");
 printQualityReport(report);
 const transient = loadTimeline(timeline);
 const spatialReport = checkSpatialIntegrity(
