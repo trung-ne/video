@@ -35,6 +35,70 @@ export const ConceptCard: React.FC<Props> = ({
         h * (card.iconSrc ? 0.30 : 0.72), card.iconSrc ? 3 : 5)
     : undefined;
 
+  const motion: React.CSSProperties = {
+    position: "absolute",
+    left: x - w / 2,
+    top: y - h / 2,
+    width: w,
+    height: h,
+    transform: `translate(${entrance.translateX}px, ${entrance.translateY}px) scale(${entrance.scale})`,
+    opacity: entrance.opacity,
+    clipPath: entrance.clipPath,
+    transformOrigin: "center center",
+    zIndex: 10,
+  };
+
+  // Reference look: the icon itself sits on the canvas with a short dark label
+  // under it — no bordered panel, no coloured fill. Without an icon the label
+  // becomes a large hand-lettered word.
+  if (card.variant === "icon") {
+    const iconBox = card.label ? h * 0.7 : h;
+    const iconFit = card.label
+      ? fitTextToBox(card.label, Math.min(60, w * 0.12), 26, w, h * 0.27, 2)
+      : undefined;
+    const wordFit = !card.iconSrc && card.label
+      ? fitTextToBox(card.label, Math.min(84, w * 0.13), 32, w, h, 4)
+      : undefined;
+    const fit = wordFit ?? iconFit;
+    const color = card.labelColor ?? "#2A2A2A";
+    const onDark = card.labelColor === "#FFFFFF";
+    return (
+      <div style={{ ...motion, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+        {card.iconSrc && (
+          <div style={{ width: w, height: iconBox, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <img
+              src={staticFile(iconPath)}
+              style={{
+                width: "100%", height: "100%", objectFit: "contain",
+                transform: `scale(${iconScale})`,
+                filter: onDark ? "drop-shadow(0 6px 14px rgba(0,0,0,0.45))" : undefined,
+              }}
+            />
+          </div>
+        )}
+        {card.label && fit && (
+          <div
+            style={{
+              fontSize: fit.fontSize,
+              fontWeight: 800,
+              color,
+              // Same face fitTextToBox's glyph metrics are tuned for; a wider
+              // handwriting font would overflow the computed fit.
+              fontFamily: "'Segoe UI', Arial, sans-serif",
+              textAlign: "center",
+              lineHeight: 1.15,
+              textShadow: onDark ? "0 2px 8px rgba(0,0,0,0.75)" : undefined,
+            }}
+          >
+            {fit.lines.map((line, index) => (
+              <React.Fragment key={line + index}>{index > 0 && <br />}{line}</React.Fragment>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       style={{

@@ -37,6 +37,32 @@ export interface GrammarContext {
   cast: Storyboard["cast"];
   index: number; // scene index (for A/B side stability across a video)
   strict?: boolean;
+  visualStyle?: "panel" | "icon";
+  subtitles?: boolean;
+  /** BUILD_UP continuity: what earlier scenes of the same chain already put on screen. */
+  build?: BuildChainContext;
+}
+
+export interface BuildItem { label: string; icon: string }
+
+export interface BuildChainContext {
+  /** Items shown by earlier scenes of this chain (already on screen at the cut). */
+  prior: BuildItem[];
+  /** Items in the whole chain — fixes the layout so nothing moves between scenes. */
+  total: number;
+  /** A cat is reserved on the right for the whole chain. */
+  hasCat: boolean;
+  /** Last cat/role named in the chain up to this scene. */
+  who?: string;
+  /** Backdrop photo in effect for this scene (own or inherited). */
+  photo?: string;
+}
+
+/** Parse BUILD_UP slots: icons are required; labels align with icons by position. */
+export function buildItemsOf(slots: Record<string, string> | undefined): BuildItem[] {
+  const icons = String(slots?.icons ?? "").split("|").map((s) => s.trim()).filter(Boolean);
+  const labels = String(slots?.items ?? "").split("|").map((s) => s.trim());
+  return icons.map((icon, i) => ({ icon, label: labels[i] ?? "" }));
 }
 
 export interface GrammarResult {
@@ -628,6 +654,114 @@ function grammarVisualMetaphor(b: SceneBrief, ctx: GrammarContext): GrammarResul
   }, ctx);
 }
 
+// ── BUILD_UP (icons accumulate on one canvas) ───────────────
+// The reference channel rarely cuts: icons pile up on one white (or blurred
+// photo) canvas as the narration names them. Each item enters on its own
+// advance beat; slots.carry continues the previous BUILD_UP scene's canvas so
+// the scene boundary is invisible (carried items are already in place).
+const BUILD_MAX_ITEMS = 6;
+
+function buildLayout(total: number, withCat: boolean): Array<{ x: number; y: number; w: number; h: number }> {
+  const left = withCat ? 0.06 : 0.08;
+  const right = withCat ? 0.70 : 0.92;
+  const rows = total <= 3 ? [total] : [Math.ceil(total / 2), Math.floor(total / 2)];
+  const ys = rows.length === 1 ? [0.40] : [0.23, 0.57];
+  const cellH = rows.length === 1 ? 560 : 360;
+  const out: Array<{ x: number; y: number; w: number; h: number }> = [];
+  rows.forEach((count, r) => {
+    const span = right - left;
+    const cellW = Math.min(560, (span * 1920) / Math.max(count, 2) * 0.9);
+    for (let i = 0; i < count; i++) {
+      out.push({ x: left + span * ((i + 0.5) / count), y: ys[r], w: cellW, h: cellH });
+    }
+  });
+  return out;
+}
+
+function grammarBuildUp(b: SceneBrief, ctx: GrammarContext): GrammarResult {
+  const own = buildItemsOf(b.slots);
+  const chain = ctx.build ?? { prior: [], total: own.length, hasCat: !!b.slots?.who, who: b.slots?.who, photo: b.slots?.photo };
+  const all = [...chain.prior, ...own];
+  if (all.length > BUILD_MAX_ITEMS) {
+    throw new Error(`${b.id} BUILD_UP chain holds ${all.length} items; at most ${BUILD_MAX_ITEMS} fit one canvas — start a new chain`);
+  }
+  const slots = buildLayout(Math.max(chain.total, all.length), chain.hasCat);
+  const photo = chain.photo;
+  const labelColor = photo ? "#FFFFFF" : undefined;
+  const cards: SceneConceptCard[] = all.map((item, i) => {
+    const carried = i < chain.prior.length;
+    const cell = slots[i];
+    return {
+      id: carried ? `${b.id}-c${i}` : `${b.id}-k${i - chain.prior.length}`,
+      position: { x: cell.x, y: cell.y },
+      background: "transparent",
+      variant: "icon",
+      ...(labelColor ? { labelColor } : {}),
+      iconSrc: semanticAsset(ctx, item.icon, `icons[${i}]`, "props/concept_card"),
+      label: item.label || undefined,
+      width: cell.w,
+      height: cell.h,
+      // Carried items are already on the canvas at the cut; new ones arrive in
+      // order (an authored advance beat retimes each to its spoken word).
+      delay: carried ? 0 : (chain.prior.length ? 10 : 0) + (i - chain.prior.length) * 14,
+      ...(carried ? { enterAnimation: "none" as const } : { enterAnimation: "softScaleIn" as const }),
+    };
+  });
+  const entities: SceneEntity[] = [];
+  if (chain.hasCat) {
+    const cat = castSrc(ctx, chain.who, emotionPose(b.emotion));
+    entities.push({
+      assetId: `${b.id}-cat`, src: cat.src, badge: cat.badge,
+      position: { x: 0.85, y: 0.55 }, scale: 2.6,
+      enterDelay: 0,
+      // Continuing the canvas: the cat stays put (only its pose may change).
+      enterAnimation: chain.prior.length ? "none" : "fadeIn",
+    });
+  }
+  return {
+    layout: "CUSTOM",
+    backgroundSrc: photo ?? WHITE,
+    ...(photo ? { backgroundBlur: 9, backgroundOverlay: "rgba(0,0,0,0.30)" } : {}),
+    entities,
+    texts: [],
+    cards,
+    focusAssetId: entities[0]?.assetId,
+  };
+}
+
+/**
+ * Project-wide "icon" look (VISUAL_STYLE = "icon"): one text layer at most.
+ * Text panels become bare icons with a short label, caption pills are dropped
+ * (the narration/subtitle already says it), and the pastel discs behind
+ * characters go — the reference draws everything straight on white.
+ */
+export function applyVisualStyle(result: GrammarResult, style: GrammarContext["visualStyle"]): void {
+  if (style !== "icon") return;
+  for (const card of result.cards ?? []) {
+    card.variant = "icon";
+  }
+  for (const entity of result.entities) delete entity.circle;
+  const pills = result.texts.filter((text) => text.style === "CALLOUT" && /-cap$/.test(text.id));
+  if (pills.length) {
+    // CHAR_PROP's label names the prop: keep it as a large word above the prop
+    // (the entity label is a 24px legacy tag — unreadable at this scale).
+    const prop = result.entities.find((entity) => /-prop$/.test(entity.assetId));
+    const charPropLabel = pills.find((text) => result.layout === "CHAR_PROP" && /-cap$/.test(text.id));
+    if (prop && charPropLabel) {
+      result.cards = [...(result.cards ?? []), {
+        id: charPropLabel.id.replace(/-cap$/, "-word"), position: { x: 0.70, y: 0.15 },
+        background: "transparent", variant: "icon", label: charPropLabel.content,
+        width: 820, height: 170, delay: charPropLabel.delay,
+      }];
+    }
+    result.texts = result.texts.filter((text) => !pills.includes(text));
+  }
+  for (const box of result.frameBoxes ?? []) {
+    const isPanel = box.contentSrc.startsWith("#") || box.contentSrc.startsWith("rgb");
+    if (!isPanel) delete box.caption;
+  }
+}
+
 type GrammarFn = (b: SceneBrief, ctx: GrammarContext) => GrammarResult;
 
 export const VISUAL_GRAMMARS: Record<string, GrammarFn> = {
@@ -653,6 +787,7 @@ export const VISUAL_GRAMMARS: Record<string, GrammarFn> = {
   FULL_SCENE_ACTION: grammarFullSceneAction,
   HISTORY_TIMELINE: grammarHistoryTimeline,
   VISUAL_METAPHOR: grammarVisualMetaphor,
+  BUILD_UP: grammarBuildUp,
 };
 
 // Apply shot sizing to a grammar's character entities (skip anchored ones —

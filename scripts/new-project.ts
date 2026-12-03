@@ -165,6 +165,7 @@ if (!fs.existsSync(storyboardSource)) {
     `import type { LeanAuthoredScene } from "../../src/types/storyboard";`,
     ``,
     `export const QUALITY_PROFILE = "lean";`,
+    `export const VISUAL_STYLE = "icon";`,
     ``,
     `export const CAST = {`,
     `  host: { src: "characters/cat_explain", poseFamily: "narrator" as const },`,

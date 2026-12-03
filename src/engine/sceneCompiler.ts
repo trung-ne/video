@@ -206,9 +206,11 @@ function compileScene(
         animation: card.enterAnimation ?? (scene.cards.length === 1 ? defaultComponentAnimation(scene, card.position) : "fadeIn"),
         exitFrame: card.duration !== undefined
           ? Math.min(frame + card.duration, totalFrames - 1)
-          : Math.min(sceneEnd - 5, totalFrames - 1),
+          : Math.min(sceneEnd, totalFrames - 1),
         width: card.width,
         height: card.height,
+        ...(card.variant ? { variant: card.variant } : {}),
+        ...(card.labelColor ? { labelColor: card.labelColor } : {}),
       } as CardEvent);
     }
   }
@@ -402,19 +404,19 @@ function compileText(
   // Compute exitFrame
   let exitFrame: number | undefined;
   if (text.hold === "title") {
-    exitFrame = Math.min(textFrame + 4 * 30, sceneEnd - 5, totalFrames - 1);
+    exitFrame = Math.min(textFrame + 4 * 30, sceneEnd, totalFrames - 1);
   } else if (text.hold === "scene-end" || text.hold === "element") {
-    exitFrame = Math.min(sceneEnd - 5, totalFrames - 1);
+    exitFrame = Math.min(sceneEnd, totalFrames - 1);
   } else if (text.hold === "until-replaced") {
     exitFrame = Math.min(
-      text.duration !== undefined ? textFrame + text.duration : sceneEnd - 5,
+      text.duration !== undefined ? textFrame + text.duration : sceneEnd,
       totalFrames - 1,
     );
   } else if (text.duration !== undefined) {
     exitFrame = Math.min(textFrame + text.duration, totalFrames - 1);
   } else {
     // Default: text lasts until end of scene
-    exitFrame = Math.min(sceneEnd - 5, totalFrames - 1);
+    exitFrame = Math.min(sceneEnd, totalFrames - 1);
   }
 
   // Auto-adjust text color on dark backgrounds. Uses the EFFECTIVE background
@@ -556,7 +558,7 @@ function compilePaperCard(
   const exitFrame =
     pc.duration !== undefined
       ? Math.min(frame + pc.duration, totalFrames - 1)
-      : Math.min(sceneEnd - 5, totalFrames - 1);
+      : Math.min(sceneEnd, totalFrames - 1);
 
   // A long evidence body at the default width grows tall enough to collide
   // with the character below it and with the auto-subtitle band at the
@@ -601,7 +603,7 @@ function compileSpeechBubble(
   const exitFrame =
     sb.duration !== undefined
       ? Math.min(frame + sb.duration, totalFrames - 1)
-      : Math.min(sceneEnd - 5, totalFrames - 1);
+      : Math.min(sceneEnd, totalFrames - 1);
 
   events.push({
     frame,
@@ -633,7 +635,7 @@ function compileFrameBox(
   const exitFrame =
     fb.duration !== undefined
       ? Math.min(frame + fb.duration, totalFrames - 1)
-      : Math.min(sceneEnd - 5, totalFrames - 1);
+      : Math.min(sceneEnd, totalFrames - 1);
 
   events.push({
     frame,

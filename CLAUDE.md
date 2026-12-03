@@ -78,6 +78,8 @@ Mỗi lỗi tìm được nên làm hệ thống tốt hơn, không chỉ sửa 
 ```ts
 import type { LeanAuthoredScene } from "../../src/types/storyboard";
 export const QUALITY_PROFILE = "lean";
+export const VISUAL_STYLE = "icon";   // video mới: icon trần, không pill chữ, không đĩa màu sau mèo
+// export const SUBTITLES = false;    // tuỳ chọn: tắt phụ đề burned-in cho cả video
 export const CAST = { host: { src: "characters/cat_explain", poseFamily: "narrator" as const } };
 export const SCENES: LeanAuthoredScene[] = [
   { marker: "Đầu năm 2026, chỉ trong vài ngày",       // cụm nguyên văn trong script.txt, theo thứ tự
@@ -106,11 +108,12 @@ Mẫu đầy đủ: [projects/video-011-lean-han-quoc/storyboard-data.ts](projec
 | EVIDENCE | body (+title, source) | trích dẫn, số liệu dạng thẻ |
 | FRAMEBOX | content (ảnh) (+caption, who) | ảnh trong khung TV, mèo bình luận |
 | PHOTO_EVIDENCE | photo (+caption), `photoTreatment` | ảnh thật làm "cú đấm" |
+| BUILD_UP | icons (+items nhãn ngắn, who, photo, carry) | icon hiện dần trên một khung; `carry: "yes"` nối tiếp khung của scene BUILD_UP trước (≤6 icon/chuỗi); `photo` = ảnh mờ làm nền |
 
 **Beat** (đổi hình đúng lúc đọc tới cụm từ; `text` phải là chuỗi con nguyên văn của narration scene):
 - `swap_pose` — TABLEAU/DIALOGUE_QA/CHAR_PROP, `targetAssetId: "characters/..."`
 - `swap_asset` — TABLEAU/CHAR_PROP, `targetSlot: "prop"`
-- `advance`, `targetSlot: "next"` — COMPARE/VISUAL_METAPHOR/CAUSE_EFFECT/QA_REVEAL: 1 lần; ICON_TRIPLE/DIAGRAM/POLICY_LIST: số mục − 1
+- `advance`, `targetSlot: "next"` — COMPARE/VISUAL_METAPHOR/CAUSE_EFFECT/QA_REVEAL: 1 lần; ICON_TRIPLE/DIAGRAM/POLICY_LIST: số mục − 1; BUILD_UP: số icon − 1 (có `carry`: số icon)
 - `handoff`, `targetSlot: "answerer"` — DIALOGUE_QA
 
 Chỉ thêm beat khi câu thật sự có khoảnh khắc đổi; không thêm để đủ số.
@@ -120,7 +123,9 @@ stage trùng sang stage khác — tránh để không mất ý). Anchor hợp l�
 [stageAnchors.ts](src/engine/stageAnchors.ts).
 
 **Gợi ý thẩm mỹ** (từ phân tích video mẫu `refer/meo.mp4`; dùng khi duyệt, không phải gate):
-- Nền trắng + nhân vật to là mặc định; ảnh thật là "cú đấm" có chủ đích, không làm hình nền.
+- Nền trắng + nhân vật to là mặc định. Ảnh thật: tràn màn hình làm "cú đấm", hoặc làm mờ làm nền cho icon (BUILD_UP `photo`) — kênh gốc dùng cả hai.
+- Ít chữ: kênh gốc gần như không có chữ ngoài con số/nhãn 1–3 từ. Dồn ý vào icon, để lời đọc nói phần còn lại.
+- Ít cắt: chuỗi ý liên tiếp về cùng một chủ đề → BUILD_UP + `carry` để icon tích luỹ thay vì xoá trắng mỗi câu.
 - Pose đổi theo từng câu: lo → `cat_sad`/`cat_surprised`, hỏi → `cat_think`/`cat_shrug`,
   giải thích → `cat_explain`, `cat_happy` chỉ khi thật sự tích cực.
 - Một khung hình một lớp chữ; vùng y > 0.75 dành cho phụ đề.

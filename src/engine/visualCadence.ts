@@ -76,6 +76,9 @@ export function authoredTransitionCapabilityIssues(
     if (["DIAGRAM", "ICON_TRIPLE", "POLICY_LIST", "HISTORY_TIMELINE"].includes(grammar)) {
       return Math.max(0, itemCount(slots.items) - 1);
     }
+    // A carried BUILD_UP canvas already shows earlier items, so every own icon
+    // can land on its word; a fresh canvas opens with its first icon.
+    if (grammar === "BUILD_UP") return Math.max(0, itemCount(slots.icons) - (slots.carry ? 0 : 1));
     return 0;
   })();
 

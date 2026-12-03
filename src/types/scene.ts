@@ -156,6 +156,9 @@ export interface SceneConceptCard {
   width?: number;
   height?: number;
   enterAnimation?: AnimationType;
+  /** "icon" = bare icon + short label on the canvas (no panel). Default "panel". */
+  variant?: "panel" | "icon";
+  labelColor?: string;
 }
 
 // ─── Paper card (evidence / survey) inside a scene ───────────
@@ -265,6 +268,8 @@ export interface Scene {
   noveltyFromPrevious?: string[];
   unresolvedAssets?: string[];
   subtitleCues?: Array<{ text: string; startFrame: number; endFrame: number }>;
+  /** false = this scene renders no burned-in subtitle. */
+  subtitle?: boolean;
   backgroundSrc?: string;  // CSS color/gradient or image path for background event
   backgroundBlur?: number;    // blur px for photo bg (8-14 recommended so flat 2D cat pops)
   backgroundOverlay?: string; // scrim over photo bg for legibility (e.g. "rgba(0,0,0,0.35)")

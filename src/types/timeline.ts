@@ -184,6 +184,8 @@ export interface CardEvent {
   exitFrame?: number;
   width?: number;          // px, default 280
   height?: number;         // px, default 200
+  variant?: "panel" | "icon";
+  labelColor?: string;
 }
 
 // NEW: Paper card — torn-paper document (evidence) or survey (question + checkboxes)

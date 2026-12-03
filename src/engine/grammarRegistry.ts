@@ -158,6 +158,14 @@ export const GRAMMAR_REGISTRY: GrammarDefinition[] = [
     supportedRegisters: ["visual_gag", "character_action"],
     semanticRequirements: ["The metaphor relation must be understandable in a silent frame."],
   },
+  {
+    id: "BUILD_UP", purpose: "Accumulate bare icons on one canvas as the narration names them",
+    // items = optional short labels aligned with icons; carry = continue the
+    // previous BUILD_UP scene's canvas; photo = blurred real-photo backdrop.
+    requiredSlots: ["icons"], optionalSlots: ["items", "who", "carry", "photo"], focalSource: "asset",
+    supportedRegisters: ["infographic", "photo_broll"],
+    semanticRequirements: ["Each icon appears when the narration names it (advance beats); at most 6 per chain."],
+  },
 ];
 
 export function getGrammarDefinition(grammar: VisualGrammar): GrammarDefinition | undefined {

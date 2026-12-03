@@ -38,6 +38,7 @@ export type VisualGrammar =
   | "FULL_SCENE_ACTION"
   | "HISTORY_TIMELINE"
   | "VISUAL_METAPHOR"
+  | "BUILD_UP"      // bare icons accumulate one by one, optionally across scenes (carry)
   | "FREEFORM";     // escape hatch: an author-written Scene is embedded as-is
 
 export type Emotion =
@@ -209,6 +210,10 @@ export interface Storyboard {
   visualTreatmentPlan?: VisualTreatmentPlan;
   /** "lean" = only technical rules block (see src/ai/leanProfile.ts). Absent = strict. */
   qualityProfile?: "strict" | "lean";
+  /** "icon" = reference look: bare icons instead of text panels, no caption pills, no colour discs. Absent = "panel" (legacy). */
+  visualStyle?: "panel" | "icon";
+  /** false = no burned-in subtitles for this video (narration still drives timing). */
+  subtitles?: boolean;
   /** Mechanical evidence that the complete transcript met the authoring-density gate. */
   authoringDecision?: {
     policyVersion: "scene-density-v1" | "lean-v1";

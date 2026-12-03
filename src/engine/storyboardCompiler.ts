@@ -13,7 +13,7 @@
 
 import { AuthoredTransitionReceipt, Scene, SceneTimeline, SceneEntity, SceneBeatTimingSource, SceneFrameBox, TimingProvenance } from "../types/scene";
 import { Storyboard, SceneBrief, AlignedWord } from "../types/storyboard";
-import { VISUAL_GRAMMARS, applyShot, GrammarContext, GrammarResult } from "./visualGrammars";
+import { VISUAL_GRAMMARS, applyShot, applyVisualStyle, buildItemsOf, BuildChainContext, GrammarContext, GrammarResult } from "./visualGrammars";
 import { STAGE_ANCHORS } from "./stageAnchors";
 import { selectEntranceStyle } from "./entrancePolicy";
 import {
@@ -201,6 +201,7 @@ const DEFAULT_FOCAL_OCCUPANCY: Record<string, number> = {
   COMPARE: 0.20,
   POLICY_LIST: 0.18,
   ICON_TRIPLE: 0.18,
+  BUILD_UP: 0.15,
   DIAGRAM: 0.20,
   QA_REVEAL: 0.22,
   DIALOGUE_QA: 0.20,
@@ -381,9 +382,10 @@ function applyLayerFollowers(result: GrammarResult, timing: SceneTiming): void {
     const entity = result.entities.find((candidate) => candidate.assetId === follower.assetId);
     if (!layer || !entity) continue;
     entity.enterDelay = Math.max(2, (layer.delay ?? 0) - 4);
-    // Cards vanish instantly at sceneEnd - 5; an entity exit fades over 15
-    // frames, so start it 15 frames earlier to finish on the same frame.
-    entity.exitFrame = Math.max(timing.startFrame + entity.enterDelay! + 2, timing.startFrame + timing.frames - 20);
+    // Cards now hold until the cut (sceneEnd); the arrow leaves on the same
+    // frame. A hard clear at the next scene removes it outright; without a
+    // clear the 15-frame fade starts at the cut, never before its card goes.
+    entity.exitFrame = timing.startFrame + timing.frames;
     entity.exitAnimation = "fadeOut";
   }
 }
@@ -802,6 +804,7 @@ function compileBrief(
     throw new Error(`Unknown or unsupported visual grammar "${brief.visualGrammar}" in ${brief.id}`);
   }
   const result = grammarFn(brief, ctx);
+  applyVisualStyle(result, ctx.visualStyle);
   applyShot(result, brief.shot);
   ensureImmediateFocal(result);
   const authoredTransitions = applyAuthoredBeatTransitions(brief, result, timing, fps, words);
@@ -874,6 +877,7 @@ function compileBrief(
     noveltyFromPrevious: brief.noveltyFromPrevious,
     unresolvedAssets: brief.unresolvedAssetRequests,
     subtitleCues: buildSubtitleCues(brief, timing, words, fps),
+    ...(ctx.subtitles === false ? { subtitle: false } : {}),
     backgroundSrc: result.backgroundSrc,
     clearPrevious: true,
     entities,
@@ -929,6 +933,48 @@ function enforceDistinctStages(scenes: Scene[]): void {
       }
     }
   }
+}
+
+/**
+ * BUILD_UP chains: a scene with slots.carry continues the previous BUILD_UP
+ * scene's canvas. Each scene learns what is already on screen and how many
+ * items the whole chain will hold, so the layout is fixed from the first
+ * icon and nothing jumps at a scene boundary.
+ */
+export function planBuildChains(briefs: SceneBrief[]): Array<BuildChainContext | undefined> {
+  const out: Array<BuildChainContext | undefined> = [];
+  let chain: { items: number; hasCat: boolean; members: BuildChainContext[] } | undefined;
+  let shown: ReturnType<typeof buildItemsOf> = [];
+  let who: string | undefined;
+  let photo: string | undefined;
+  briefs.forEach((brief) => {
+    if (brief.visualGrammar !== "BUILD_UP") {
+      chain = undefined;
+      out.push(undefined);
+      return;
+    }
+    const carry = !!String(brief.slots?.carry ?? "").trim();
+    if (carry && !chain) {
+      throw new Error(`${brief.id} sets carry but the previous scene is not a BUILD_UP`);
+    }
+    if (!carry) {
+      chain = { items: 0, hasCat: false, members: [] };
+      shown = [];
+      who = undefined;
+      photo = undefined;
+    }
+    const own = buildItemsOf(brief.slots);
+    who = brief.slots?.who ?? who;
+    photo = brief.slots?.photo ?? photo;
+    const member: BuildChainContext = { prior: [...shown], total: 0, hasCat: false, who, photo };
+    chain!.items += own.length;
+    chain!.hasCat = chain!.hasCat || !!brief.slots?.who;
+    chain!.members.push(member);
+    for (const m of chain!.members) { m.total = chain!.items; m.hasCat = chain!.hasCat; }
+    shown = [...shown, ...own];
+    out.push(member);
+  });
+  return out;
 }
 
 export function compileStoryboard(sb: Storyboard, opts: CompileStoryboardOpts = {}): SceneTimeline {
@@ -989,9 +1035,10 @@ export function compileStoryboard(sb: Storyboard, opts: CompileStoryboardOpts = 
   // Strict on every route. Non-strict compiling substituted a generic cat or
   // icon for a missing semantic asset, so an under-authored storyboard still
   // produced a plausible-looking timeline instead of an error.
-  const ctx: GrammarContext = { cast: sb.cast, index: 0, strict: true };
+  const ctx: GrammarContext = { cast: sb.cast, index: 0, strict: true, visualStyle: sb.visualStyle, subtitles: sb.subtitles };
+  const buildChains = planBuildChains(sb.scenes);
   const scenes: Scene[] = sb.scenes.map((brief, i) =>
-    compileBrief(brief, timings[i], { ...ctx, index: i }, fps, opts.words)
+    compileBrief(brief, timings[i], { ...ctx, index: i, build: buildChains[i] }, fps, opts.words)
   );
 
   // Legacy schema v1 keeps only its stage de-duplication compatibility pass.

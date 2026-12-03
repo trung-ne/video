@@ -32,6 +32,7 @@ import { authoredCadenceIssues, authoredTransitionCapabilityIssues } from "../sr
 import { authoredStageIssues, STAGE_ANCHORS } from "../src/engine/stageAnchors";
 import { backgroundImageExists } from "../src/ai/backgroundResolver";
 import { resolveStableSceneIds } from "../src/engine/sceneIdentity";
+import { planBuildChains } from "../src/engine/storyboardCompiler";
 import { isLongVideoWordCount, minimumAuthoredScenesForWordCount } from "../src/types/chunk";
 import { VISUAL_REGISTER_IDS, VISUAL_TREATMENT_MAXIMA } from "../src/ai/visualTreatmentPolicy";
 
@@ -129,6 +130,12 @@ const SECTIONS: any[] = dataModule.SECTIONS ?? [];
 const CLAIMS: any[] = dataModule.CLAIMS ?? [];
 const VISUAL_TREATMENT_PLAN: VisualTreatmentPlan | undefined = dataModule.VISUAL_TREATMENT_PLAN;
 const lean = dataModule.QUALITY_PROFILE === "lean";
+const VISUAL_STYLE: "panel" | "icon" | undefined = dataModule.VISUAL_STYLE;
+if (VISUAL_STYLE !== undefined && VISUAL_STYLE !== "panel" && VISUAL_STYLE !== "icon") {
+  console.error(`❌ VISUAL_STYLE must be "panel" or "icon" (got ${JSON.stringify(VISUAL_STYLE)})`);
+  process.exit(1);
+}
+const SUBTITLES: boolean | undefined = dataModule.SUBTITLES;
 if (lean) console.log(`Quality profile: lean (source: ${transcriptPath})`);
 if (!Array.isArray(SCENES) || SCENES.length === 0) {
   console.error(`❌ ${dataPath} must export a non-empty \`SCENES\` array`);
@@ -418,6 +425,16 @@ const withNovelty = scenes.map((scene, i) => {
   return { ...scene, noveltyFromPrevious: novelty };
 });
 
+// BUILD_UP carry chains must start from a BUILD_UP and fit one canvas.
+try {
+  const chains = planBuildChains(withNovelty as any);
+  chains.forEach((chain, i) => {
+    if (chain && chain.total > 6) authorErrors.push(`${withNovelty[i].id}: BUILD_UP chain holds ${chain.total} icons; at most 6 fit one canvas — start a new chain (drop carry)`);
+  });
+} catch (error) {
+  authorErrors.push((error as Error).message);
+}
+
 if (authorErrors.length) {
   if (assetNeeds.length) {
     fs.writeFileSync(path.join(projectDir, "asset-needs.json"), `${JSON.stringify({ schemaVersion: 1, needs: assetNeeds }, null, 2)}\n`, "utf8");
@@ -477,6 +494,8 @@ const storyboard = {
   }),
   visualTreatmentPlan: VISUAL_TREATMENT_PLAN,
   ...(lean ? { qualityProfile: "lean" as const } : {}),
+  ...(VISUAL_STYLE ? { visualStyle: VISUAL_STYLE } : {}),
+  ...(SUBTITLES === false ? { subtitles: false } : {}),
   authoringDecision: {
     policyVersion: lean ? "lean-v1" as const : "scene-density-v1" as const,
     transcriptWords: words.length,

@@ -4511,6 +4511,84 @@ test("production-report triage preserves process evidence and nested visual fail
   assert.ok(failedAudits.every((finding) => finding.domain === "pipeline"));
 });
 
+function leanV2Brief(id: string, grammar: any, slots: Record<string, string>, extra: Record<string, unknown> = {}): any {
+  return { id, narration: "một hai ba bốn", purpose: "p", emotion: "neutral", viewerFocus: "f",
+    visualGrammar: grammar, slots, ...extra };
+}
+
+test("cards and texts hold until the cut, so the last frames never strip a scene", () => {
+  const storyboard: Storyboard = { schemaVersion: 2, fps: 30, width: 1920, height: 1080,
+    scenes: [leanV2Brief("s1", "STAT_REVEAL", { stat: "-18%", anchor: "finance/money", caption: "KOSPI" }),
+      leanV2Brief("s2", "SOLO", { who: "characters/cat_explain", keyword: "Margin" })] };
+  const timeline = compileStoryboard(storyboard, { allowEstimatedTiming: true });
+  const events = compileScenes(timeline as any).events as any[];
+  const end = timeline.scenes[0].startFrame + timeline.scenes[0].durationFrames;
+  const card = events.find((e) => e.type === "card" && e.cardId === "s1-measure");
+  const stat = events.find((e) => e.type === "text" && e.textId === "s1-stat");
+  assert.strictEqual(card.exitFrame, end);
+  assert.strictEqual(stat.exitFrame, end);
+});
+
+test("BUILD_UP carry keeps earlier icons in place and fixes the layout for the chain", () => {
+  const storyboard: Storyboard = { schemaVersion: 2, fps: 30, width: 1920, height: 1080,
+    scenes: [
+      leanV2Brief("b1", "BUILD_UP", { icons: "finance/money|finance/house", items: "Tiền|Nhà", who: "characters/cat_explain" }),
+      leanV2Brief("b2", "BUILD_UP", { icons: "finance/stock", items: "Cổ phiếu", carry: "yes" }),
+    ] };
+  const timeline = compileStoryboard(storyboard, { allowEstimatedTiming: true });
+  const [a, b] = timeline.scenes;
+  assert.strictEqual(a.cards!.length, 2);
+  assert.strictEqual(b.cards!.length, 3);
+  assert.deepStrictEqual(b.cards![0].position, a.cards![0].position, "carried icon must not move");
+  assert.deepStrictEqual(b.cards![1].position, a.cards![1].position);
+  assert.strictEqual(b.cards![0].enterAnimation, "none");
+  assert.strictEqual(b.cards![0].delay, 0);
+  assert.ok((b.cards![2].delay ?? 0) > 0, "the new icon arrives after the cut");
+  assert.ok(b.cards!.every((card) => card.variant === "icon"));
+  assert.deepStrictEqual(b.entities[0].position, a.entities[0].position, "cat stays put across the chain");
+});
+
+test("BUILD_UP rejects carry without a preceding canvas and chains over six icons", () => {
+  const orphan: Storyboard = { schemaVersion: 2, fps: 30, width: 1920, height: 1080,
+    scenes: [leanV2Brief("x", "BUILD_UP", { icons: "finance/money", carry: "yes" })] };
+  assert.throws(() => compileStoryboard(orphan, { allowEstimatedTiming: true }), /carry/);
+  const big: Storyboard = { schemaVersion: 2, fps: 30, width: 1920, height: 1080,
+    scenes: [leanV2Brief("y1", "BUILD_UP", { icons: "a/1|a/2|a/3|a/4" }),
+      leanV2Brief("y2", "BUILD_UP", { icons: "a/5|a/6|a/7", carry: "yes" })] };
+  assert.throws(() => compileStoryboard(big, { allowEstimatedTiming: true }), /at most 6/);
+});
+
+test("BUILD_UP photo backdrop is a blurred background inherited along the chain", () => {
+  const storyboard: Storyboard = { schemaVersion: 2, fps: 30, width: 1920, height: 1080,
+    scenes: [leanV2Brief("p1", "BUILD_UP", { icons: "finance/money", photo: "backgrounds/stock_chart.jpg" }),
+      leanV2Brief("p2", "BUILD_UP", { icons: "finance/house", carry: "yes" })] };
+  const timeline = compileStoryboard(storyboard, { allowEstimatedTiming: true });
+  for (const scene of timeline.scenes) {
+    assert.strictEqual(scene.backgroundSrc, "backgrounds/stock_chart.jpg");
+    assert.ok(((scene as any).backgroundBlur ?? 0) > 0);
+    assert.ok(scene.cards!.every((card) => card.labelColor === "#FFFFFF"));
+  }
+});
+
+test("icon visual style drops caption pills and discs; subtitles can be switched off", () => {
+  const scenes = [
+    leanV2Brief("c1", "CHAR_PROP", { who: "characters/cat_explain", prop: "finance/money", label: "Tiền vay" }),
+    leanV2Brief("c2", "COMPARE", { left: "A", right: "B", leftAsset: "finance/money", rightAsset: "finance/house" }),
+  ];
+  const panel = compileStoryboard({ schemaVersion: 2, fps: 30, width: 1920, height: 1080, scenes } as Storyboard,
+    { allowEstimatedTiming: true });
+  assert.ok(panel.scenes[0].texts.some((t) => t.id === "c1-cap"), "legacy look keeps the pill");
+  assert.ok(panel.scenes[0].entities.some((e) => e.circle));
+  const icon = compileStoryboard({ schemaVersion: 2, fps: 30, width: 1920, height: 1080, scenes,
+    visualStyle: "icon", subtitles: false } as Storyboard, { allowEstimatedTiming: true });
+  assert.strictEqual(icon.scenes[0].texts.length, 0);
+  assert.ok(icon.scenes[0].entities.every((e) => !e.circle));
+  assert.strictEqual(icon.scenes[0].cards?.find((c) => c.id === "c1-word")?.label, "Tiền vay");
+  assert.ok(icon.scenes[1].cards!.every((card) => card.variant === "icon"));
+  const events = compileScenes(icon as any).events as any[];
+  assert.ok(!events.some((e) => e.type === "text" && e.style === "SUBTITLE"));
+});
+
 async function runTests(): Promise<void> {
   let failures = 0;
   for (const item of tests) {

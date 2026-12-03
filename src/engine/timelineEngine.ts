@@ -56,6 +56,8 @@ export interface CardState {
   exitFrame: number | null;
   width: number;
   height: number;
+  variant: "panel" | "icon";
+  labelColor?: string;
 }
 
 export interface PaperCardState {
@@ -342,6 +344,8 @@ export function computeFrameState(timeline: Timeline, currentFrame: number): Fra
         exitFrame: e.exitFrame ?? null,
         width: e.width ?? 280,
         height: e.height ?? 200,
+        variant: e.variant ?? "panel",
+        labelColor: e.labelColor,
       });
       if (e.exitFrame !== null && currentFrame >= (e.exitFrame ?? 0)) {
         state.cards.delete(e.cardId);
