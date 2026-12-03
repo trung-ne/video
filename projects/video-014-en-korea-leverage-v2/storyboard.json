@@ -1,0 +1,1461 @@
+{
+  "schemaVersion": 2,
+  "transcriptChecksum": "a6401fafd9666472f0625ba18c18f53e618928b224ef8703de485a569cb1db33",
+  "promptVersion": "session-authored",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "cast": {
+    "host": {
+      "src": "characters/cat_explain",
+      "poseFamily": "narrator"
+    },
+    "broker": {
+      "src": "characters/cat_business"
+    },
+    "investor": {
+      "src": "characters/cat_investor_phone"
+    },
+    "worker": {
+      "src": "characters/cat_worker"
+    }
+  },
+  "sections": [],
+  "claims": [],
+  "qualityProfile": "lean",
+  "visualStyle": "icon",
+  "authoringDecision": {
+    "policyVersion": "lean-v1",
+    "transcriptWords": 477,
+    "minimumScenes": 12,
+    "authoredScenes": 20,
+    "longVideo": true,
+    "sectionsRequired": false,
+    "passed": true
+  },
+  "scenes": [
+    {
+      "id": "v2-001",
+      "narration": "In early 2026, in just a few days, South Korea's KOSPI index fell more than 18 percent.",
+      "purpose": "Open on the shock number.",
+      "emotion": "surprise",
+      "viewerFocus": "KOSPI -18%",
+      "visualGrammar": "STAT_REVEAL",
+      "sourceRange": {
+        "startWord": 0,
+        "endWord": 16,
+        "quoteChecksum": "04d6060a8e3e252dce5adcb58b3d0cb9964db97056f3f4754ac3fe7b61bd875d"
+      },
+      "heroVisual": true,
+      "slots": {
+        "stat": "-18%",
+        "anchor": "finance/trending_down",
+        "who": "characters/cat_surprised",
+        "caption": "KOSPI · a few days"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "KOSPI -18%",
+        "action": "Open on the shock number.",
+        "takeaway": "KOSPI -18%"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "KOSPI -18%",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "STAT_REVEAL|infographic|diagram|graphic|actor,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_surprised",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_surprised",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "anchor",
+          "query": "finance/trending_down",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_down",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_surprised",
+        "anchor": "finance/trending_down"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "opening scene"
+      ]
+    },
+    {
+      "id": "v2-002",
+      "narration": "Hundreds of billions of dollars in market value vanished, one of the sharpest drops in years.",
+      "purpose": "A real falling chart carries the loss.",
+      "emotion": "sad",
+      "viewerFocus": "red chart collapsing",
+      "visualGrammar": "PHOTO_EVIDENCE",
+      "sourceRange": {
+        "startWord": 17,
+        "endWord": 32,
+        "quoteChecksum": "4198f82863df9399f4bd78a09b27f80d2d98cf14a9b04dc3973f47878b607588"
+      },
+      "heroVisual": false,
+      "slots": {
+        "photo": "backgrounds/evidence-market-pexels-10653886.jpg"
+      },
+      "visualRegister": "photo_broll",
+      "semanticVisual": {
+        "subject": "red chart collapsing",
+        "action": "A real falling chart carries the loss.",
+        "takeaway": "red chart collapsing"
+      },
+      "focalType": "photo",
+      "silentFrameTakeaway": "red chart collapsing",
+      "focalOccupancyTarget": 0.18,
+      "photoTreatment": "full_bleed",
+      "visualFingerprint": "PHOTO_EVIDENCE|photo_broll|photo|photo|prop|medium|none|none|full_bleed",
+      "assetRequests": [
+        {
+          "role": "photo",
+          "slot": "photo",
+          "query": "backgrounds/evidence-market-pexels-10653886.jpg",
+          "requiredTags": [],
+          "preferredAssetId": "backgrounds/evidence-market-pexels-10653886.jpg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "photo": "backgrounds/evidence-market-pexels-10653886.jpg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:PHOTO_EVIDENCE",
+        "register:photo_broll",
+        "asset:backgrounds/evidence-market-pexels-10653886.jpg"
+      ]
+    },
+    {
+      "id": "v2-003",
+      "narration": "What stood out was how much borrowed money was involved. Some brokers even had to stop lending, because they had hit their lending limits.",
+      "purpose": "The broker at the bank counter has run out of money to lend.",
+      "emotion": "concern",
+      "viewerFocus": "broker stops lending",
+      "visualGrammar": "TABLEAU",
+      "sourceRange": {
+        "startWord": 33,
+        "endWord": 56,
+        "quoteChecksum": "8c5ab616309930d16a9261779c5546576cfb05e3b9c10b8684f04f0e9e4bf0af"
+      },
+      "heroVisual": false,
+      "slots": {
+        "stage": "assets/scenes/bank_interior.svg",
+        "who": "broker",
+        "anchorA": "counter_left",
+        "prop": "finance/warning",
+        "propPlacement": "right"
+      },
+      "visualRegister": "full_tableau",
+      "semanticVisual": {
+        "subject": "broker stops lending",
+        "action": "The broker at the bank counter has run out of money to lend.",
+        "takeaway": "broker stops lending"
+      },
+      "focalType": "full_scene",
+      "silentFrameTakeaway": "broker stops lending",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "had to stop lending",
+          "importance": 0.7,
+          "kind": "turn",
+          "action": "swap_pose",
+          "targetSlot": "who",
+          "targetAssetId": "characters/cat_shrug"
+        }
+      ],
+      "visualFingerprint": "TABLEAU|full_tableau|full_scene|stage|prop,prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_business",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_business",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "prop",
+          "query": "finance/warning",
+          "requiredTags": [],
+          "preferredAssetId": "finance/warning",
+          "allowGenerate": false
+        },
+        {
+          "role": "stage",
+          "slot": "stage",
+          "query": "assets/scenes/bank_interior.svg",
+          "requiredTags": [],
+          "preferredAssetId": "assets/scenes/bank_interior.svg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_business",
+        "prop": "finance/warning",
+        "stage": "assets/scenes/bank_interior.svg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:TABLEAU",
+        "register:full_tableau",
+        "asset:characters/cat_business",
+        "asset:finance/warning",
+        "asset:assets/scenes/bank_interior.svg"
+      ]
+    },
+    {
+      "id": "v2-004",
+      "narration": "When people think of Korea, they think of kimchi, K-dramas and K-pop. But there is a bigger headache: more and more people believe investing is not about saving slowly anymore. It is the fastest way to change your life.",
+      "purpose": "Cute image vs the get-rich-quick belief.",
+      "emotion": "sarcastic",
+      "viewerFocus": "investing as a shortcut",
+      "visualGrammar": "CHAR_PROP",
+      "sourceRange": {
+        "startWord": 57,
+        "endWord": 95,
+        "quoteChecksum": "2a0c78bf3b82dbb842ea1bccd5ac538484ec91ea5ba8246c6cbfc78598cc3ca1"
+      },
+      "heroVisual": false,
+      "slots": {
+        "who": "characters/cat_talk",
+        "prop": "props/clover",
+        "label": "Get rich fast?"
+      },
+      "visualRegister": "character_action",
+      "semanticVisual": {
+        "subject": "investing as a shortcut",
+        "action": "Cute image vs the get-rich-quick belief.",
+        "takeaway": "investing as a shortcut"
+      },
+      "focalType": "character_action",
+      "silentFrameTakeaway": "investing as a shortcut",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "the fastest way to change your life",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "targetAssetId": "finance/trending_up"
+        }
+      ],
+      "visualFingerprint": "CHAR_PROP|character_action|character_action|graphic|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_talk",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_talk",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "prop",
+          "query": "props/clover",
+          "requiredTags": [],
+          "preferredAssetId": "props/clover",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_talk",
+        "prop": "props/clover"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:CHAR_PROP",
+        "register:character_action",
+        "asset:characters/cat_talk",
+        "asset:props/clover"
+      ]
+    },
+    {
+      "id": "v2-005",
+      "narration": "Stocks, crypto, real estate. Anything that might go up, someone piles into it.",
+      "purpose": "The bets pile up on one canvas, one per word.",
+      "emotion": "urgent",
+      "viewerFocus": "stocks, crypto, real estate",
+      "visualGrammar": "BUILD_UP",
+      "sourceRange": {
+        "startWord": 96,
+        "endWord": 108,
+        "quoteChecksum": "97739e60300c54776077b4e690c6a494ee88af942ed6c132f1eda64da6679629"
+      },
+      "heroVisual": false,
+      "slots": {
+        "icons": "finance/stock|finance/crypto|finance/house",
+        "items": "Stocks|Crypto|Real estate",
+        "who": "characters/cat_surprised"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "stocks, crypto, real estate",
+        "action": "The bets pile up on one canvas, one per word.",
+        "takeaway": "stocks, crypto, real estate"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "stocks, crypto, real estate",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "crypto",
+          "importance": 0.5,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "real estate",
+          "importance": 0.5,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "BUILD_UP|infographic|diagram|graphic|prop,prop,prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_surprised",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_surprised",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/stock",
+          "requiredTags": [],
+          "preferredAssetId": "finance/stock",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "finance/crypto",
+          "requiredTags": [],
+          "preferredAssetId": "finance/crypto",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon2",
+          "query": "finance/house",
+          "requiredTags": [],
+          "preferredAssetId": "finance/house",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_surprised",
+        "icon0": "finance/stock",
+        "icon1": "finance/crypto",
+        "icon2": "finance/house"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:BUILD_UP",
+        "register:infographic",
+        "asset:characters/cat_surprised",
+        "asset:finance/stock",
+        "asset:finance/crypto",
+        "asset:finance/house"
+      ]
+    },
+    {
+      "id": "v2-006",
+      "narration": "And what makes the game far more dangerous is margin. Simply put, borrowed money for investing.",
+      "purpose": "Margin joins the pile — the dangerous fourth ingredient.",
+      "emotion": "concern",
+      "viewerFocus": "borrowed money added",
+      "visualGrammar": "BUILD_UP",
+      "sourceRange": {
+        "startWord": 109,
+        "endWord": 124,
+        "quoteChecksum": "a89be54f930934fa1ffee6e0b6565a5746d732306289ef8573d761b08fca87b7"
+      },
+      "heroVisual": false,
+      "slots": {
+        "icons": "finance/loan",
+        "items": "Margin",
+        "who": "characters/cat_investor_contract",
+        "carry": "yes"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "borrowed money added",
+        "action": "Margin joins the pile — the dangerous fourth ingredient.",
+        "takeaway": "borrowed money added"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "borrowed money added",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "borrowed money for investing",
+          "importance": 0.8,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "BUILD_UP|infographic|diagram|graphic|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_investor_contract",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_investor_contract",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/loan",
+          "requiredTags": [],
+          "preferredAssetId": "finance/loan",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_investor_contract",
+        "icon0": "finance/loan"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "asset:characters/cat_investor_contract",
+        "asset:finance/loan"
+      ]
+    },
+    {
+      "id": "v2-007",
+      "narration": "So why is this happening in one of Asia's biggest economies, a country that has survived several financial crises, with a generation famous for competition and discipline?",
+      "purpose": "The paradox: traits of a disciplined nation over a blurred Seoul.",
+      "emotion": "curious",
+      "viewerFocus": "crises, competition, discipline",
+      "visualGrammar": "BUILD_UP",
+      "sourceRange": {
+        "startWord": 125,
+        "endWord": 151,
+        "quoteChecksum": "3b1b3e8f9b73fc10562ff2f7992516161c715fb4386817abb34c384b24c939e4"
+      },
+      "heroVisual": false,
+      "slots": {
+        "photo": "backgrounds/korea_apartments.jpg",
+        "icons": "finance/trending_down|props/trophy|props/book",
+        "items": "Past crises|Competition|Discipline"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "crises, competition, discipline",
+        "action": "The paradox: traits of a disciplined nation over a blurred Seoul.",
+        "takeaway": "crises, competition, discipline"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "crises, competition, discipline",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "competition",
+          "importance": 0.6,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "discipline",
+          "importance": 0.6,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "BUILD_UP|infographic|diagram|graphic|prop,prop,prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "photo",
+          "slot": "photo",
+          "query": "backgrounds/korea_apartments.jpg",
+          "requiredTags": [],
+          "preferredAssetId": "backgrounds/korea_apartments.jpg",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/trending_down",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_down",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "props/trophy",
+          "requiredTags": [],
+          "preferredAssetId": "props/trophy",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon2",
+          "query": "props/book",
+          "requiredTags": [],
+          "preferredAssetId": "props/book",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "photo": "backgrounds/korea_apartments.jpg",
+        "icon0": "finance/trending_down",
+        "icon1": "props/trophy",
+        "icon2": "props/book"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "asset:backgrounds/korea_apartments.jpg",
+        "asset:finance/trending_down",
+        "asset:props/trophy",
+        "asset:props/book"
+      ]
+    },
+    {
+      "id": "v2-008",
+      "narration": "Margin works like this. You have one hundred million won, and your broker lends you another hundred million. Instead of buying one hundred million in stocks, you now buy two hundred million.",
+      "purpose": "Worked example builds up: your money, the loan, the buying power.",
+      "emotion": "neutral",
+      "viewerFocus": "100M + 100M = 200M",
+      "visualGrammar": "BUILD_UP",
+      "sourceRange": {
+        "startWord": 152,
+        "endWord": 183,
+        "quoteChecksum": "0707c1627ff28260c681f0933e390f8732d994432565cf801bf6c18bdc3f93a1"
+      },
+      "heroVisual": false,
+      "slots": {
+        "icons": "finance/wallet|finance/loan|finance/money",
+        "items": "Yours: 100M|Loan: 100M|Buy: 200M",
+        "who": "characters/cat_explain"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "100M + 100M = 200M",
+        "action": "Worked example builds up: your money, the loan, the buying power.",
+        "takeaway": "100M + 100M = 200M"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "100M + 100M = 200M",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "lends you another hundred million",
+          "importance": 0.6,
+          "kind": "number",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "you now buy two hundred million",
+          "importance": 0.8,
+          "kind": "number",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "BUILD_UP|infographic|diagram|graphic|prop,prop,prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_explain",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_explain",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/wallet",
+          "requiredTags": [],
+          "preferredAssetId": "finance/wallet",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "finance/loan",
+          "requiredTags": [],
+          "preferredAssetId": "finance/loan",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon2",
+          "query": "finance/money",
+          "requiredTags": [],
+          "preferredAssetId": "finance/money",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_explain",
+        "icon0": "finance/wallet",
+        "icon1": "finance/loan",
+        "icon2": "finance/money"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "asset:characters/cat_explain",
+        "asset:finance/wallet",
+        "asset:finance/loan",
+        "asset:finance/money"
+      ]
+    },
+    {
+      "id": "v2-009",
+      "narration": "If the stock rises ten percent, you make about twenty million instead of ten. That is the whole appeal.",
+      "purpose": "The upside lands on the same canvas: profit doubles.",
+      "emotion": "happy",
+      "viewerFocus": "+20M instead of +10M",
+      "visualGrammar": "BUILD_UP",
+      "sourceRange": {
+        "startWord": 184,
+        "endWord": 202,
+        "quoteChecksum": "05b6cd022ba54fa59fb49709aaf86a14a6d977b256d37525ad9094d50473e5a1"
+      },
+      "heroVisual": false,
+      "slots": {
+        "icons": "finance/profit",
+        "items": "+20M",
+        "who": "characters/cat_happy",
+        "carry": "yes"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "+20M instead of +10M",
+        "action": "The upside lands on the same canvas: profit doubles.",
+        "takeaway": "+20M instead of +10M"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "+20M instead of +10M",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "twenty million instead of ten",
+          "importance": 0.8,
+          "kind": "number",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "BUILD_UP|infographic|diagram|graphic|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_happy",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_happy",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/profit",
+          "requiredTags": [],
+          "preferredAssetId": "finance/profit",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_happy",
+        "icon0": "finance/profit"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "asset:characters/cat_happy",
+        "asset:finance/profit"
+      ]
+    },
+    {
+      "id": "v2-010",
+      "narration": "But markets do not only go up. If the stock falls ten percent, your loss doubles too, and the loan and its interest still have to be paid.",
+      "purpose": "The flip side: a 10% fall, a doubled loss, the debt still due.",
+      "emotion": "sad",
+      "viewerFocus": "-10% → loss x2",
+      "visualGrammar": "CAUSE_EFFECT",
+      "sourceRange": {
+        "startWord": 203,
+        "endWord": 230,
+        "quoteChecksum": "a0a2dd36c317f7d2df97343b94afa72c1b8949b26c233aba05a39de49f2d6f6f"
+      },
+      "heroVisual": false,
+      "slots": {
+        "cause": "Stock -10%",
+        "effect": "Loss x2 + debt",
+        "causeIcon": "finance/trending_down",
+        "effectIcon": "finance/debt"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "-10% → loss x2",
+        "action": "The flip side: a 10% fall, a doubled loss, the debt still due.",
+        "takeaway": "-10% → loss x2"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "-10% → loss x2",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "your loss doubles too",
+          "importance": 0.8,
+          "kind": "turn",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "CAUSE_EFFECT|infographic|diagram|graphic|prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "causeIcon",
+          "query": "finance/trending_down",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_down",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "effectIcon",
+          "query": "finance/debt",
+          "requiredTags": [],
+          "preferredAssetId": "finance/debt",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "causeIcon": "finance/trending_down",
+        "effectIcon": "finance/debt"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:CAUSE_EFFECT",
+        "asset:finance/trending_down",
+        "asset:finance/debt"
+      ]
+    },
+    {
+      "id": "v2-011",
+      "narration": "Margin is like putting a race car engine on your portfolio. Going straight, it feels amazing. One sharp turn, and you fly off the track.",
+      "purpose": "The race-car metaphor: thrilling until the sharp turn.",
+      "emotion": "happy",
+      "viewerFocus": "cat speeding, then panic",
+      "visualGrammar": "TABLEAU",
+      "sourceRange": {
+        "startWord": 231,
+        "endWord": 255,
+        "quoteChecksum": "03deb1f9b0eb0e55c96172673c492b070cb2939066bb4c6cf3fe65e6be608f7d"
+      },
+      "heroVisual": false,
+      "slots": {
+        "stage": "assets/scenes/car_interior.svg",
+        "who": "characters/cat_sunglasses",
+        "anchorA": "driver"
+      },
+      "visualRegister": "full_tableau",
+      "semanticVisual": {
+        "subject": "cat speeding, then panic",
+        "action": "The race-car metaphor: thrilling until the sharp turn.",
+        "takeaway": "cat speeding, then panic"
+      },
+      "focalType": "full_scene",
+      "silentFrameTakeaway": "cat speeding, then panic",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "One sharp turn",
+          "importance": 0.8,
+          "kind": "turn",
+          "action": "swap_pose",
+          "targetSlot": "who",
+          "targetAssetId": "characters/cat_investor_panic"
+        }
+      ],
+      "visualFingerprint": "TABLEAU|full_tableau|full_scene|stage|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_sunglasses",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_sunglasses",
+          "allowGenerate": false
+        },
+        {
+          "role": "stage",
+          "slot": "stage",
+          "query": "assets/scenes/car_interior.svg",
+          "requiredTags": [],
+          "preferredAssetId": "assets/scenes/car_interior.svg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_sunglasses",
+        "stage": "assets/scenes/car_interior.svg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:TABLEAU",
+        "register:full_tableau",
+        "asset:characters/cat_sunglasses",
+        "asset:assets/scenes/car_interior.svg"
+      ]
+    },
+    {
+      "id": "v2-012",
+      "narration": "The most dangerous part is the margin call. When your account falls below a safe level, the broker asks for more cash. If you cannot pay in time, they sell your stocks, whatever the price.",
+      "purpose": "Margin call mechanism in three steps.",
+      "emotion": "urgent",
+      "viewerFocus": "below safe level → pay cash → forced sale",
+      "visualGrammar": "DIAGRAM",
+      "sourceRange": {
+        "startWord": 256,
+        "endWord": 290,
+        "quoteChecksum": "61b7eaea52110cba6c2f1267ca843a62abda2254dfde09ea8f14c862490ec4a3"
+      },
+      "heroVisual": false,
+      "slots": {
+        "items": "Below safe level|Pay more cash|Forced sale",
+        "icons": "finance/warning|finance/money|finance/loss"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "below safe level → pay cash → forced sale",
+        "action": "Margin call mechanism in three steps.",
+        "takeaway": "below safe level → pay cash → forced sale"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "below safe level → pay cash → forced sale",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "the broker asks for more cash",
+          "importance": 0.6,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "they sell your stocks",
+          "importance": 0.8,
+          "kind": "turn",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "DIAGRAM|infographic|diagram|graphic|prop,prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/warning",
+          "requiredTags": [],
+          "preferredAssetId": "finance/warning",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "finance/money",
+          "requiredTags": [],
+          "preferredAssetId": "finance/money",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon2",
+          "query": "finance/loss",
+          "requiredTags": [],
+          "preferredAssetId": "finance/loss",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "icon0": "finance/warning",
+        "icon1": "finance/money",
+        "icon2": "finance/loss"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:DIAGRAM",
+        "register:infographic",
+        "asset:finance/warning",
+        "asset:finance/money",
+        "asset:finance/loss"
+      ]
+    },
+    {
+      "id": "v2-013",
+      "narration": "Here is the problem. In a falling market, tens of thousands of people get margin calls at once. Everyone sells, prices fall further, and even more people get margin calls.",
+      "purpose": "The vicious loop: calls → selling → lower prices → more calls.",
+      "emotion": "concern",
+      "viewerFocus": "selling feeds itself",
+      "visualGrammar": "DIAGRAM",
+      "sourceRange": {
+        "startWord": 291,
+        "endWord": 320,
+        "quoteChecksum": "1ffbc5677c413054ff6c26b9fae22ca82ac791432508bf2f7fc8b4d24151c516"
+      },
+      "heroVisual": false,
+      "slots": {
+        "items": "Margin calls|Everyone sells|Prices fall",
+        "icons": "finance/warning|finance/exchange|finance/trending_down"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "selling feeds itself",
+        "action": "The vicious loop: calls → selling → lower prices → more calls.",
+        "takeaway": "selling feeds itself"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "selling feeds itself",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "Everyone sells",
+          "importance": 0.6,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "prices fall further",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "DIAGRAM|infographic|diagram|graphic|prop,prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/warning",
+          "requiredTags": [],
+          "preferredAssetId": "finance/warning",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "finance/exchange",
+          "requiredTags": [],
+          "preferredAssetId": "finance/exchange",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon2",
+          "query": "finance/trending_down",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_down",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "icon0": "finance/warning",
+        "icon1": "finance/exchange",
+        "icon2": "finance/trending_down"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "asset:finance/exchange",
+        "asset:finance/trending_down"
+      ]
+    },
+    {
+      "id": "v2-014",
+      "narration": "It is like a line of people on a staircase. One person trips, and everyone behind them falls too.",
+      "purpose": "Pause on the domino image with the narrator.",
+      "emotion": "sad",
+      "viewerFocus": "one falls, all fall",
+      "visualGrammar": "SOLO",
+      "sourceRange": {
+        "startWord": 321,
+        "endWord": 339,
+        "quoteChecksum": "7960b5f033844a281783f310de943eb0ca829fc4d1843b09ccf151562b3faa12"
+      },
+      "heroVisual": false,
+      "slots": {
+        "who": "characters/cat_sad",
+        "keyword": "One trips, all fall"
+      },
+      "visualRegister": "character_action",
+      "semanticVisual": {
+        "subject": "one falls, all fall",
+        "action": "Pause on the domino image with the narrator.",
+        "takeaway": "one falls, all fall"
+      },
+      "focalType": "character_action",
+      "silentFrameTakeaway": "one falls, all fall",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "SOLO|character_action|character_action|graphic|actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_sad",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_sad",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_sad"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:SOLO",
+        "register:character_action",
+        "asset:characters/cat_sad"
+      ]
+    },
+    {
+      "id": "v2-015",
+      "narration": "Korea also has some of the highest household debt in the world, now close to the size of its entire economy. Most of it is tied to housing.",
+      "purpose": "The pressure pile starts: household debt tied to housing.",
+      "emotion": "concern",
+      "viewerFocus": "debt ≈ whole economy, mostly housing",
+      "visualGrammar": "BUILD_UP",
+      "sourceRange": {
+        "startWord": 340,
+        "endWord": 367,
+        "quoteChecksum": "97ee0b2bbf7be5569a238358cc4c8162359ee3b49d090cbc7133bcdad1554ca0"
+      },
+      "heroVisual": false,
+      "slots": {
+        "icons": "finance/debt|finance/house",
+        "items": "Debt ≈ GDP|Housing",
+        "who": "characters/cat_debt_burden"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "debt ≈ whole economy, mostly housing",
+        "action": "The pressure pile starts: household debt tied to housing.",
+        "takeaway": "debt ≈ whole economy, mostly housing"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "debt ≈ whole economy, mostly housing",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "tied to housing",
+          "importance": 0.6,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "BUILD_UP|infographic|diagram|graphic|prop,prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_debt_burden",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_debt_burden",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "finance/debt",
+          "requiredTags": [],
+          "preferredAssetId": "finance/debt",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "finance/house",
+          "requiredTags": [],
+          "preferredAssetId": "finance/house",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_debt_burden",
+        "icon0": "finance/debt",
+        "icon1": "finance/house"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:BUILD_UP",
+        "register:infographic",
+        "asset:characters/cat_debt_burden",
+        "asset:finance/debt",
+        "asset:finance/house"
+      ]
+    },
+    {
+      "id": "v2-016",
+      "narration": "Young people feel it most. Jobs are often short term or part time, wages grow slowly, and house prices keep climbing.",
+      "purpose": "Add the youth squeeze to the same pile: short jobs, slow wages, rising prices.",
+      "emotion": "sad",
+      "viewerFocus": "short jobs, slow wages, rising houses",
+      "visualGrammar": "BUILD_UP",
+      "sourceRange": {
+        "startWord": 368,
+        "endWord": 388,
+        "quoteChecksum": "0250ea5fbdec9291853f3ad7bb8b9e0818a091ec569c31401114e8c8fb2298fe"
+      },
+      "heroVisual": false,
+      "slots": {
+        "icons": "props/hourglass|finance/wallet|finance/chart_up",
+        "items": "Short jobs|Slow wages|Prices up",
+        "who": "characters/cat_worker",
+        "carry": "yes"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "short jobs, slow wages, rising houses",
+        "action": "Add the youth squeeze to the same pile: short jobs, slow wages, rising prices.",
+        "takeaway": "short jobs, slow wages, rising houses"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "short jobs, slow wages, rising houses",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "short term or part time",
+          "importance": 0.5,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "wages grow slowly",
+          "importance": 0.5,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        },
+        {
+          "text": "house prices keep climbing",
+          "importance": 0.6,
+          "kind": "keyword",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "BUILD_UP|infographic|diagram|graphic|prop,prop,prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_worker",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_worker",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon0",
+          "query": "props/hourglass",
+          "requiredTags": [],
+          "preferredAssetId": "props/hourglass",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon1",
+          "query": "finance/wallet",
+          "requiredTags": [],
+          "preferredAssetId": "finance/wallet",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "icon2",
+          "query": "finance/chart_up",
+          "requiredTags": [],
+          "preferredAssetId": "finance/chart_up",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_worker",
+        "icon0": "props/hourglass",
+        "icon1": "finance/wallet",
+        "icon2": "finance/chart_up"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "asset:characters/cat_worker",
+        "asset:props/hourglass",
+        "asset:finance/wallet",
+        "asset:finance/chart_up"
+      ]
+    },
+    {
+      "id": "v2-017",
+      "narration": "Many young Koreans describe the same feeling: being left behind. Work hard, study hard, and life still drifts further from what their parents had.",
+      "purpose": "Left behind: a tired worker on the street while life moves on.",
+      "emotion": "sad",
+      "viewerFocus": "being left behind",
+      "visualGrammar": "TABLEAU",
+      "sourceRange": {
+        "startWord": 389,
+        "endWord": 412,
+        "quoteChecksum": "cbe870ade3967fb1c32347ff807eb91de43cf5afbdb980f0e79e23f956685e14"
+      },
+      "heroVisual": false,
+      "slots": {
+        "stage": "assets/scenes/street.svg",
+        "who": "worker",
+        "anchorA": "sidewalk",
+        "lineA": "Left behind…"
+      },
+      "visualRegister": "full_tableau",
+      "semanticVisual": {
+        "subject": "being left behind",
+        "action": "Left behind: a tired worker on the street while life moves on.",
+        "takeaway": "being left behind"
+      },
+      "focalType": "full_scene",
+      "silentFrameTakeaway": "being left behind",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "TABLEAU|full_tableau|full_scene|stage|prop,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_worker",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_worker",
+          "allowGenerate": false
+        },
+        {
+          "role": "stage",
+          "slot": "stage",
+          "query": "assets/scenes/street.svg",
+          "requiredTags": [],
+          "preferredAssetId": "assets/scenes/street.svg",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_worker",
+        "stage": "assets/scenes/street.svg"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:TABLEAU",
+        "register:full_tableau",
+        "asset:assets/scenes/street.svg"
+      ]
+    },
+    {
+      "id": "v2-018",
+      "narration": "So the stock market starts to look like a shortcut. And margin is a faster motorbike for that shortcut. But high speed always comes with high risk.",
+      "purpose": "Shortcut vs speed risk.",
+      "emotion": "concern",
+      "viewerFocus": "shortcut → high risk",
+      "visualGrammar": "COMPARE",
+      "sourceRange": {
+        "startWord": 413,
+        "endWord": 439,
+        "quoteChecksum": "3d32b4164a9d6fff035f217b53b414a03eed2cd2fab8624371eeb4a1a9e2bef8"
+      },
+      "heroVisual": false,
+      "slots": {
+        "left": "Shortcut",
+        "right": "High risk",
+        "leftAsset": "finance/stock",
+        "rightAsset": "finance/warning"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "shortcut → high risk",
+        "action": "Shortcut vs speed risk.",
+        "takeaway": "shortcut → high risk"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "shortcut → high risk",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "high speed always comes with high risk",
+          "importance": 0.8,
+          "kind": "turn",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "COMPARE|infographic|diagram|graphic|prop,prop|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "prop",
+          "slot": "leftAsset",
+          "query": "finance/stock",
+          "requiredTags": [],
+          "preferredAssetId": "finance/stock",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "rightAsset",
+          "query": "finance/warning",
+          "requiredTags": [],
+          "preferredAssetId": "finance/warning",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "leftAsset": "finance/stock",
+        "rightAsset": "finance/warning"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:COMPARE",
+        "register:infographic",
+        "asset:finance/stock",
+        "asset:finance/warning"
+      ]
+    },
+    {
+      "id": "v2-019",
+      "narration": "In the end, the crash was not only about one bad week. It was about a whole generation running out of patience.",
+      "purpose": "Reframe the crash: a generation out of patience.",
+      "emotion": "concern",
+      "viewerFocus": "not one bad week",
+      "visualGrammar": "QA_REVEAL",
+      "sourceRange": {
+        "startWord": 440,
+        "endWord": 461,
+        "quoteChecksum": "56d54084fe754aa2a1be5643b807959c9a29469f71bfe9f3e85568573cb38210"
+      },
+      "heroVisual": false,
+      "slots": {
+        "q": "One bad week?",
+        "a": "A generation out of patience",
+        "who": "characters/cat_think"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "not one bad week",
+        "action": "Reframe the crash: a generation out of patience.",
+        "takeaway": "not one bad week"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "not one bad week",
+      "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "a whole generation running out of patience",
+          "importance": 0.8,
+          "kind": "turn",
+          "action": "advance",
+          "targetSlot": "next"
+        }
+      ],
+      "visualFingerprint": "QA_REVEAL|infographic|diagram|graphic|actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_think",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_think",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_think"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:QA_REVEAL",
+        "asset:characters/cat_think"
+      ]
+    },
+    {
+      "id": "v2-020",
+      "narration": "Leverage turns hope into speed. And speed is only fun until the first sharp turn.",
+      "purpose": "Close the loop on the hook: the same crash line, now understood.",
+      "emotion": "concern",
+      "viewerFocus": "-18% again",
+      "visualGrammar": "STAT_REVEAL",
+      "sourceRange": {
+        "startWord": 462,
+        "endWord": 476,
+        "quoteChecksum": "edd163c74695c7a811414fdcebf339984e41291b211e29f7e271eb4ae5d61f10"
+      },
+      "heroVisual": false,
+      "slots": {
+        "stat": "-18%",
+        "anchor": "finance/trending_down",
+        "who": "characters/cat_explain",
+        "caption": "Hope → speed → crash"
+      },
+      "visualRegister": "infographic",
+      "semanticVisual": {
+        "subject": "-18% again",
+        "action": "Close the loop on the hook: the same crash line, now understood.",
+        "takeaway": "-18% again"
+      },
+      "focalType": "diagram",
+      "silentFrameTakeaway": "-18% again",
+      "focalOccupancyTarget": 0.18,
+      "visualFingerprint": "STAT_REVEAL|infographic|diagram|graphic|actor,actor|medium|none|none|none",
+      "assetRequests": [
+        {
+          "role": "character",
+          "slot": "who",
+          "query": "characters/cat_explain",
+          "requiredTags": [],
+          "preferredAssetId": "characters/cat_explain",
+          "allowGenerate": false
+        },
+        {
+          "role": "prop",
+          "slot": "anchor",
+          "query": "finance/trending_down",
+          "requiredTags": [],
+          "preferredAssetId": "finance/trending_down",
+          "allowGenerate": false
+        }
+      ],
+      "resolvedAssets": {
+        "who": "characters/cat_explain",
+        "anchor": "finance/trending_down"
+      },
+      "assetResolutionNotes": [],
+      "noveltyFromPrevious": [
+        "grammar:STAT_REVEAL",
+        "asset:characters/cat_explain",
+        "asset:finance/trending_down"
+      ]
+    }
+  ]
+}
