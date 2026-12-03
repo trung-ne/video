@@ -48,6 +48,9 @@ export interface GrammarResult {
   paperCards?: ScenePaperCard[];
   cards?: SceneConceptCard[];
   frameBoxes?: SceneFrameBox[];
+  /** Entities (e.g. connector arrows) that enter with a teaching layer, so an
+   *  authored beat that moves the layer moves its arrow too. */
+  followers?: Array<{ assetId: string; layerId: string }>;
   /** Photo treatment overrides (default photo backgrounds are blurred wallpaper). */
   backgroundBlur?: number;
   backgroundOverlay?: string;
@@ -232,13 +235,13 @@ function grammarDialogueQA(b: SceneBrief, ctx: GrammarContext): GrammarResult {
     entities: [
       {
         assetId: `${b.id}-a`, src: a.src, badge: a.badge,
-        circle: "#D7E8E6",
+        ...(stage ? {} : { circle: "#D7E8E6" }),
         ...(stage && anchorA ? { anchor: anchorA } : { slot: "LEFT" as const }),
         enterAnimation: "slideLeft", enterDelay: 8,
       },
       {
         assetId: `${b.id}-b`, src: c.src, badge: c.badge,
-        circle: "#F1D8C5",
+        ...(stage ? {} : { circle: "#F1D8C5" }),
         ...(stage && anchorB ? { anchor: anchorB } : { slot: "RIGHT" as const }),
         enterAnimation: "slideRight", enterDelay: 18,
       },
@@ -298,9 +301,9 @@ function grammarTableau(b: SceneBrief, ctx: GrammarContext): GrammarResult {
     });
   }
   if (b.slots?.lineA && entities[0])
-    bubbles.push({ id: `${b.id}-la`, anchorAssetId: `${b.id}-a`, text: b.slots.lineA, direction: "right", delay: 14, duration: 70 });
+    bubbles.push({ id: `${b.id}-la`, anchorAssetId: `${b.id}-a`, text: b.slots.lineA, direction: "right", delay: 14, fontSize: 44, widthRatio: 0.42 });
   if (b.slots?.lineB && entities[1])
-    bubbles.push({ id: `${b.id}-lb`, anchorAssetId: `${b.id}-b`, text: b.slots.lineB, direction: "left", delay: 90, duration: 60 });
+    bubbles.push({ id: `${b.id}-lb`, anchorAssetId: `${b.id}-b`, text: b.slots.lineB, direction: "left", delay: 90, fontSize: 44, widthRatio: 0.42 });
 
   // Optional keyword/caption pill (lets a staged narrator scene still punch a
   // keyword, like SOLO does) — sits in the top band, clear of the subtitle.
@@ -405,13 +408,15 @@ function grammarFrameBox(b: SceneBrief, ctx: GrammarContext): GrammarResult {
     layout: "SOLO",
     backgroundSrc: WHITE,
     entities: b.slots?.who ? [
-      { assetId: `${b.id}-cat`, src: castSrc(ctx, b.slots.who, emotionPose(b.emotion)).src, slot: "RIGHT_BOTTOM", scale: 2.1, enterDelay: 14 },
+      { assetId: `${b.id}-cat`, src: castSrc(ctx, b.slots.who, emotionPose(b.emotion)).src, position: { x: 0.83, y: 0.6 }, scale: 2.1, enterDelay: 14 },
     ] : [],
     texts: [],
     focusAssetId: b.slots?.who ? `${b.id}-cat` : undefined,
     frameBoxes: [{ id: `${b.id}-tv`, contentSrc: content, caption, source: b.slots?.source,
       objectFit: b.slots?.objectFit === "cover" ? "cover" : "contain",
-      position: { x: b.slots?.who ? 0.43 : 0.5, y: 0.40 }, width: b.slots?.who ? 1320 : 1550, delay: 8 }],
+      // Monitor height is 0.62×width plus a stand; these sizes keep the stand
+      // above the subtitle band and the bezel clear of the reacting cat.
+      position: { x: b.slots?.who ? 0.38 : 0.5, y: 0.38 }, width: b.slots?.who ? 1100 : 1200, delay: 8 }],
   };
 }
 
@@ -444,16 +449,18 @@ function grammarDiagram(b: SceneBrief, ctx: GrammarContext): GrammarResult {
   const xs = n === 3 ? [0.2, 0.5, 0.8] : [0.28, 0.72];
   const entities: SceneEntity[] = [];
   const cards: SceneConceptCard[] = [];
+  const followers: NonNullable<GrammarResult["followers"]> = [];
   items.forEach((label, i) => {
     cards.push({ id: `${b.id}-n${i}`, position: { x: xs[i], y: 0.48 },
       background: ["#286F7A", "#7B5AA6", "#B54848"][i],
       iconSrc: semanticAsset(ctx, icons[i], `icons[${i}]`, "characters/cat"),
-      label, width: n === 3 ? 450 : 620, height: 470, delay: 8 + i * 16 });
+      label, width: n === 3 ? 400 : 620, height: 470, delay: 8 + i * 16 });
     if (i < items.length - 1) {
-      entities.push({ assetId: `${b.id}-a${i}`, src: "ui/arrow_right", position: { x: (xs[i] + xs[i + 1]) / 2, y: 0.5 }, scale: 1.4, zIndex: 15, enterAnimation: "fadeIn", enterDelay: 16 + i * 16 });
+      entities.push({ assetId: `${b.id}-a${i}`, src: "ui/arrow_right", position: { x: (xs[i] + xs[i + 1]) / 2, y: 0.5 }, scale: n === 3 ? 0.75 : 1.1, zIndex: 15, enterAnimation: "fadeIn", enterDelay: 8 + (i + 1) * 16 - 4 });
+      followers.push({ assetId: `${b.id}-a${i}`, layerId: `${b.id}-n${i + 1}` });
     }
   });
-  return { layout: "CUSTOM", backgroundSrc: WHITE, entities, texts: [], cards };
+  return { layout: "CUSTOM", backgroundSrc: WHITE, entities, texts: [], cards, followers };
 }
 
 // ── CAUSE_EFFECT (cause → arrow → effect) ───────────────────
@@ -465,7 +472,7 @@ function grammarCauseEffect(b: SceneBrief, ctx: GrammarContext): GrammarResult {
   const resolvedCauseIcon = semanticAsset(ctx, causeIcon, "causeIcon", "characters/cat_think");
   const resolvedEffectIcon = semanticAsset(ctx, effectIcon, "effectIcon", "characters/cat_surprised");
   const entities: SceneEntity[] = [
-    { assetId: `${b.id}-arrow`, src: "ui/arrow_right", position: { x: 0.5, y: 0.48 }, scale: 1.8, enterAnimation: "fadeIn", enterDelay: 28 },
+    { assetId: `${b.id}-arrow`, src: "ui/arrow_right", position: { x: 0.5, y: 0.48 }, scale: 1.8, enterAnimation: "fadeIn", enterDelay: 34 },
   ];
   return {
     layout: "CAUSE_EFFECT", backgroundSrc: WHITE, entities,
@@ -477,6 +484,7 @@ function grammarCauseEffect(b: SceneBrief, ctx: GrammarContext): GrammarResult {
     ],
     texts: [],
     focusAssetId: `${b.id}-arrow`,
+    followers: [{ assetId: `${b.id}-arrow`, layerId: `${b.id}-effect` }],
   };
 }
 
@@ -544,8 +552,8 @@ function grammarDataChart(b: SceneBrief, ctx: GrammarContext): GrammarResult {
       contentSrc: chart,
       caption: b.slots?.caption,
       source: b.slots?.source,
-      position: { x: 0.5, y: 0.42 },
-      width: 1350,
+      position: { x: 0.5, y: 0.38 },
+      width: 1200,
       objectFit: "contain",
       delay: 6,
     }],
@@ -579,8 +587,8 @@ function grammarPhotoEvidence(b: SceneBrief, ctx: GrammarContext): GrammarResult
       contentSrc: photo,
       caption: b.slots.caption,
       source: b.slots?.source,
-      position: { x: 0.5, y: 0.40 },
-      width: treatment === "map" ? 1650 : 1500,
+      position: { x: 0.5, y: 0.38 },
+      width: 1200,
       objectFit: treatment === "document" || treatment === "headline" ? "contain" : "cover",
       delay: 6,
     }],

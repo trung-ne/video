@@ -54,6 +54,7 @@ import {
   buildCanonicalTimelineIdentity,
   sameResolvedPath,
 } from "../src/engine/publicationIntegrity";
+import { createLinkedPublic, removeLinkedPublic } from "./linked-public";
 import {
   assertChunkProofBindingUnchanged,
   bindChunkProofToProject,
@@ -853,6 +854,9 @@ try {
     path.dirname(require.resolve("@remotion/cli/package.json")),
     "remotion-cli.js",
   );
+  // Link-based public dir: Windows bundles otherwise copy all of public/
+  // (≈1.3 GB) per render and assets went missing mid-render (404).
+  const linkedPublic = createLinkedPublic(typeof raw.audio === "string" ? [raw.audio] : []);
   const remotionArgs = [
     remotionCli,
     "render",
@@ -860,6 +864,7 @@ try {
     compositionId,
     stagedOut,
     `--props=${propsTmpFile}`,
+    `--public-dir=${linkedPublic}`,
     "--log=info",
     // Parallel Chrome tabs intermittently lose static production assets on this
     // Windows renderer. A single tab keeps the bundled public tree stable.
@@ -891,6 +896,8 @@ try {
   } catch (error) {
     fs.rmSync(stagedOut, { force: true });
     throw error;
+  } finally {
+    removeLinkedPublic(linkedPublic);
   }
 
   console.log(`\nEncoded media: ${stagedOut}. Running publish audits...`);

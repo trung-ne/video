@@ -15,9 +15,9 @@
  */
 import { execFileSync } from "child_process";
 import * as fs from "fs";
-import * as os from "os";
 import * as path from "path";
 import { loadTimeline } from "../src/engine/loadTimeline";
+import { createLinkedPublic, removeLinkedPublic } from "./linked-public";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
@@ -45,18 +45,6 @@ function findCachedChromeHeadlessShell(): string | null {
     }
   }
   return null;
-}
-
-// Remove the links themselves first so a recursive delete can never follow a
-// junction into the real public/ tree; only copied fallbacks are deleted.
-function removeLinkedPublic(dir: string): void {
-  if (!fs.existsSync(dir)) return;
-  for (const name of fs.readdirSync(dir)) {
-    const entry = path.join(dir, name);
-    if (fs.lstatSync(entry).isSymbolicLink()) fs.unlinkSync(entry);
-    else fs.rmSync(entry, { recursive: true, force: true });
-  }
-  fs.rmdirSync(dir);
 }
 
 function pickFrames(start: number, dur: number, n: number): number[] {
@@ -93,19 +81,8 @@ async function main() {
   const { timeline } = loadTimeline(raw, availablePoses);
   const stillTimeline = { ...timeline, audio: undefined };
 
-  // Temp public dir without audio/.
-  const tmpPublic = fs.mkdtempSync(path.join(os.tmpdir(), "contact-public-"));
-  const realPublic = path.join(process.cwd(), "public");
-  for (const name of fs.readdirSync(realPublic)) {
-    if (name === "audio") continue;
-    const src = path.join(realPublic, name);
-    const dst = path.join(tmpPublic, name);
-    try {
-      fs.symlinkSync(src, dst, fs.statSync(src).isDirectory() ? "junction" : "file");
-    } catch {
-      fs.cpSync(src, dst, { recursive: true });
-    }
-  }
+  // Temp public dir of links, without audio/ (see linked-public.ts).
+  const tmpPublic = createLinkedPublic();
 
   try {
   const { bundle } = require("@remotion/bundler");

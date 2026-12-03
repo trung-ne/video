@@ -1,0 +1,63 @@
+/**
+ * A temp Remotion public dir made of links into public/.
+ *
+ * On Windows the Remotion bundler COPIES the whole public dir (≈1.3 GB, mostly
+ * every project's audio) into each bundle, and static assets were intermittently
+ * missing (404) mid-render. Links are forwarded into the bundle instead of
+ * copied, so the bundle is small and every asset resolves to the real file.
+ *
+ * audio/ is excluded except for the explicitly kept public-relative paths
+ * (e.g. "audio/<id>/voice.mastered.wav" keeps the audio/<id>/ folder).
+ */
+import * as fs from "fs";
+import * as os from "os";
+import * as path from "path";
+
+function link(src: string, dst: string): void {
+  try {
+    fs.symlinkSync(src, dst, fs.statSync(src).isDirectory() ? "junction" : "file");
+  } catch {
+    fs.cpSync(src, dst, { recursive: true });
+  }
+}
+
+export function createLinkedPublic(keepAudioPaths: string[] = []): string {
+  const realPublic = path.join(process.cwd(), "public");
+  const tmpPublic = fs.mkdtempSync(path.join(os.tmpdir(), "linked-public-"));
+  for (const name of fs.readdirSync(realPublic)) {
+    if (name === "audio") continue;
+    link(path.join(realPublic, name), path.join(tmpPublic, name));
+  }
+  const audioFolders = new Set(
+    keepAudioPaths
+      .map((p) => p.replace(/\\/g, "/").split("/"))
+      .filter((parts) => parts[0] === "audio" && parts.length >= 2)
+      .map((parts) => (parts.length > 2 ? parts[1] : "")),
+  );
+  if (audioFolders.size) fs.mkdirSync(path.join(tmpPublic, "audio"));
+  for (const folder of audioFolders) {
+    if (folder) {
+      link(path.join(realPublic, "audio", folder), path.join(tmpPublic, "audio", folder));
+    } else {
+      for (const p of keepAudioPaths) {
+        const parts = p.replace(/\\/g, "/").split("/");
+        if (parts.length === 2) link(path.join(realPublic, p), path.join(tmpPublic, p));
+      }
+    }
+  }
+  return tmpPublic;
+}
+
+// Remove the links themselves first so a recursive delete can never follow a
+// junction into the real public/ tree; only copied fallbacks are deleted.
+export function removeLinkedPublic(dir: string): void {
+  if (!fs.existsSync(dir)) return;
+  for (const name of fs.readdirSync(dir)) {
+    const entry = path.join(dir, name);
+    const stat = fs.lstatSync(entry);
+    if (stat.isSymbolicLink()) fs.unlinkSync(entry);
+    else if (name === "audio" && stat.isDirectory()) removeLinkedPublic(entry);
+    else fs.rmSync(entry, { recursive: true, force: true });
+  }
+  fs.rmdirSync(dir);
+}

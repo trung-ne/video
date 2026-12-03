@@ -247,34 +247,62 @@ function buildSubtitleCues(
   if (narrationWords.some((_, index) => !byIndex.has(index))) return undefined;
 
   // Timing comes from canonical tokens, but the viewer reads the narration as
-  // written: "18%" must not display as "18". Group whitespace-delimited display
-  // words, each carrying the canonical tokens it contains; punctuation-only
-  // words ride along with their neighbour. Trailing , . ; : are dropped.
+  // written: "18%" must not display as "18". Each whitespace-delimited display
+  // word carries the canonical tokens it contains; punctuation-only words ride
+  // along with their neighbour.
   const display = brief.narration.split(/\s+/).filter(Boolean)
-    .map((text) => ({ text: text.replace(/[,.;:]+$/u, ""), tokens: canonicalNarrationTokens(text).length }));
-  const raw: Array<{ text: string; startFrame: number; endFrame: number }> = [];
-  let canonicalOffset = 0;
-  for (let index = 0; index < display.length;) {
-    const chunk: string[] = [];
-    let chunkTokens = 0;
-    const start = canonicalOffset;
-    while (index < display.length && chunkTokens < 9) {
-      const word = display[index];
-      const candidate = [...chunk, word.text].join(" ");
-      if (chunkTokens && word.tokens && candidate.length > 84) break;
-      if (word.text) chunk.push(word.text);
-      chunkTokens += word.tokens;
-      canonicalOffset += word.tokens;
-      index += 1;
-    }
-    if (chunkTokens === 0) {
-      if (raw.length && chunk.length) raw[raw.length - 1].text += ` ${chunk.join(" ")}`;
+    .map((text) => ({ text, tokens: canonicalNarrationTokens(text).length }));
+  type Group = { words: string[]; tokens: number };
+  const sentenceEnd = (word: string) => /[.?!…]["”')]*$/u.test(word);
+  const textOf = (words: string[]) => words.join(" ");
+  // 1. Phrase groups: never run across a sentence end ("nữa Thay"), prefer a
+  //    comma once a group has some substance, cap at 9 tokens / 84 chars.
+  const groups: Group[] = [];
+  let current: Group = { words: [], tokens: 0 };
+  for (const word of display) {
+    if (!word.tokens) {
+      (current.words.length ? current : groups[groups.length - 1] ?? current).words.push(word.text);
       continue;
     }
+    if (current.tokens && (current.tokens >= 9 || textOf([...current.words, word.text]).length > 84)) {
+      groups.push(current);
+      current = { words: [], tokens: 0 };
+    }
+    current.words.push(word.text);
+    current.tokens += word.tokens;
+    if (sentenceEnd(word.text) || (/[,;:]$/u.test(word.text) && current.tokens >= 4)) {
+      groups.push(current);
+      current = { words: [], tokens: 0 };
+    }
+  }
+  if (current.words.length) groups.push(current);
+  // 2. No orphan cues: a 1–2 token group joins the previous group of its own
+  //    sentence, else the next one, if the merged line still fits.
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    if (group.tokens >= 3 || groups.length < 2) continue;
+    const prev = groups[i - 1];
+    const next = groups[i + 1];
+    const lastWord = (g: Group) => g.words[g.words.length - 1] ?? "";
+    if (prev && !sentenceEnd(lastWord(prev)) && textOf([...prev.words, ...group.words]).length <= 90) {
+      prev.words.push(...group.words); prev.tokens += group.tokens;
+      groups.splice(i--, 1);
+    } else if (next && !sentenceEnd(lastWord(group)) && textOf([...group.words, ...next.words]).length <= 90) {
+      next.words.unshift(...group.words); next.tokens += group.tokens;
+      groups.splice(i--, 1);
+    }
+  }
+  const raw: Array<{ text: string; startFrame: number; endFrame: number }> = [];
+  let canonicalOffset = 0;
+  for (const group of groups) {
+    if (!group.tokens) continue;
+    const start = canonicalOffset;
+    canonicalOffset += group.tokens;
     const first = byIndex.get(start)!;
     const last = byIndex.get(canonicalOffset - 1)!;
     raw.push({
-      text: chunk.join(" "),
+      // Keep ? ! and inner commas; drop only a trailing , . ; : (subtitle style).
+      text: textOf(group.words).replace(/[,.;:]+$/u, ""),
       startFrame: Math.max(0, Math.round(first.startSec * fps) - timing.startFrame),
       endFrame: Math.min(timing.frames, Math.max(1, Math.round(last.endSec * fps) - timing.startFrame)),
     });
@@ -342,6 +370,22 @@ function compositionFingerprint(result: GrammarResult, brief: SceneBrief): strin
  * its narration reaches the marked phrase.  No fallback timing, camera move,
  * positional nudge, or synthetic content is introduced here.
  */
+// Connector arrows live and die with the layer they point at: they enter with
+// it (so an arrow never points at an empty slot while its card waits for a
+// beat) and fade with the cards at scene end (cards exit at sceneEnd - 5;
+// entities otherwise persist to the cut, leaving bare arrows for a few frames).
+function applyLayerFollowers(result: GrammarResult, timing: SceneTiming): void {
+  const layers = [...(result.cards ?? []), ...(result.paperCards ?? []), ...(result.frameBoxes ?? [])];
+  for (const follower of result.followers ?? []) {
+    const layer = layers.find((candidate) => candidate.id === follower.layerId);
+    const entity = result.entities.find((candidate) => candidate.assetId === follower.assetId);
+    if (!layer || !entity) continue;
+    entity.enterDelay = Math.max(2, (layer.delay ?? 0) - 4);
+    entity.exitFrame = timing.startFrame + timing.frames - 5;
+    entity.exitAnimation = "fadeOut";
+  }
+}
+
 function applyAuthoredBeatTransitions(
   brief: SceneBrief,
   result: GrammarResult,
@@ -759,6 +803,7 @@ function compileBrief(
   applyShot(result, brief.shot);
   ensureImmediateFocal(result);
   const authoredTransitions = applyAuthoredBeatTransitions(brief, result, timing, fps, words);
+  applyLayerFollowers(result, timing);
   // Layer beat-emphasis onto the focal entity at the aligned frame.
   const entities: SceneEntity[] = result.entities.map((e) => ({ ...e }));
   const focal = entities.find((e) => e.assetId === result.focusAssetId);

@@ -27,7 +27,35 @@ function wrapWords(text: string, fontSize: number, maxWidth: number): string[] {
     }
   }
   lines.push(line);
-  return lines;
+  return lines.length < 2 ? lines : balanceLines(words, lines.length, fontSize);
+}
+
+// Greedy wrapping strands one syllable on the last line ("nghi / ngờ"), which in
+// Vietnamese splits a two-syllable word. Keep the greedy line count but choose
+// the breaks that minimise the widest line; that width never exceeds greedy's,
+// so a text that fit still fits.
+function balanceLines(words: string[], lineCount: number, fontSize: number): string[] {
+  const n = words.length;
+  const width = (from: number, to: number) => glyphUnits(words.slice(from, to).join(" ")) * fontSize;
+  // best[k][i] = minimal widest line when the first i words fill k lines.
+  const best: number[][] = Array.from({ length: lineCount + 1 }, () => Array(n + 1).fill(Infinity));
+  const cut: number[][] = Array.from({ length: lineCount + 1 }, () => Array(n + 1).fill(0));
+  best[0][0] = 0;
+  for (let k = 1; k <= lineCount; k++) {
+    for (let i = k; i <= n; i++) {
+      for (let j = k - 1; j < i; j++) {
+        const value = Math.max(best[k - 1][j], width(j, i));
+        if (value < best[k][i]) { best[k][i] = value; cut[k][i] = j; }
+      }
+    }
+  }
+  const out: string[] = [];
+  for (let k = lineCount, i = n; k > 0; k--) {
+    const j = cut[k][i];
+    out.unshift(words.slice(j, i).join(" "));
+    i = j;
+  }
+  return out;
 }
 
 /** Deterministic, word-safe fitting shared by render components and gates. */

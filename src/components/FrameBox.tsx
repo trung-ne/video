@@ -72,6 +72,7 @@ export const FrameBox: React.FC<Props> = ({
             background: isColor ? src : "#FFFFFF",
             borderRadius: 10,
             overflow: "hidden",
+            position: "relative",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -96,10 +97,32 @@ export const FrameBox: React.FC<Props> = ({
               </div>
             )
           ) : (
-            <img src={src} style={{
-              width: "100%", height: "100%", objectFit: frameBox.objectFit, background: "#FFFFFF",
-              filter: `saturate(${saturationScale}) contrast(0.98)`,
-            }} />
+            <>
+              <img src={src} style={{
+                width: "100%", height: "100%", objectFit: frameBox.objectFit, background: "#FFFFFF",
+                filter: `saturate(${saturationScale}) contrast(0.98)`,
+              }} />
+              {/* Real-image caption sits ON the screen as a news-style strip. Below
+                  the stand it landed in the subtitle band and was cropped. */}
+              {frameBox.caption && (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: 0, right: 0, bottom: 0,
+                    padding: `${w * 0.014}px ${w * 0.03}px`,
+                    background: "rgba(20,20,20,0.78)",
+                    color: "#FFFFFF",
+                    fontSize: w * 0.036,
+                    fontWeight: 800,
+                    fontFamily: "'Segoe UI', Arial, sans-serif",
+                    textAlign: "center",
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {frameBox.caption}
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -107,21 +130,6 @@ export const FrameBox: React.FC<Props> = ({
       <div style={{ width: w * 0.18, height: h * 0.16, background: "#1a1a1a" }} />
       <div style={{ width: w * 0.42, height: h * 0.05, background: "#1a1a1a", borderRadius: 6 }} />
 
-      {/* Caption below only for real-image screens (color screens caption inside) */}
-      {frameBox.caption && !isColor && (
-        <div
-          style={{
-            marginTop: 18,
-            fontSize: w * 0.032,
-            fontWeight: 700,
-            color: "#1a1a1a",
-            fontFamily: "'Segoe UI', Arial, sans-serif",
-            textAlign: "center",
-          }}
-        >
-          {frameBox.caption}
-        </div>
-      )}
       {frameBox.source && (
         <div
           style={{
