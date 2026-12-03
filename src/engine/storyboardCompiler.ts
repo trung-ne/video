@@ -372,8 +372,8 @@ function compositionFingerprint(result: GrammarResult, brief: SceneBrief): strin
  */
 // Connector arrows live and die with the layer they point at: they enter with
 // it (so an arrow never points at an empty slot while its card waits for a
-// beat) and fade with the cards at scene end (cards exit at sceneEnd - 5;
-// entities otherwise persist to the cut, leaving bare arrows for a few frames).
+// beat) and are gone when the cards vanish at scene end (entities otherwise
+// persist to the cut, leaving bare arrows for a few frames).
 function applyLayerFollowers(result: GrammarResult, timing: SceneTiming): void {
   const layers = [...(result.cards ?? []), ...(result.paperCards ?? []), ...(result.frameBoxes ?? [])];
   for (const follower of result.followers ?? []) {
@@ -381,7 +381,9 @@ function applyLayerFollowers(result: GrammarResult, timing: SceneTiming): void {
     const entity = result.entities.find((candidate) => candidate.assetId === follower.assetId);
     if (!layer || !entity) continue;
     entity.enterDelay = Math.max(2, (layer.delay ?? 0) - 4);
-    entity.exitFrame = timing.startFrame + timing.frames - 5;
+    // Cards vanish instantly at sceneEnd - 5; an entity exit fades over 15
+    // frames, so start it 15 frames earlier to finish on the same frame.
+    entity.exitFrame = Math.max(timing.startFrame + entity.enterDelay! + 2, timing.startFrame + timing.frames - 20);
     entity.exitAnimation = "fadeOut";
   }
 }
