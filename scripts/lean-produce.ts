@@ -89,8 +89,15 @@ function main(): void {
       "--manifest", path.join(dir, "durations.json"),
       "--voice", voice,
     ];
+    // NoAudioReceived comes in bursts when Edge throttles; retrying at once just
+    // burns attempts. Back off 1, 2, 4… min (capped at 5) between attempts.
     let ok = false;
     for (let attempt = 1; attempt <= retries && !ok; attempt++) {
+      if (attempt > 1) {
+        const waitSec = Math.min(300, 60 * 2 ** (attempt - 2));
+        console.log(`  waiting ${waitSec}s before retrying (Edge throttling)…`);
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, waitSec * 1000);
+      }
       ok = run(`Edge TTS (attempt ${attempt}/${retries})`, "py", ttsArgs, utf8) === 0;
     }
     if (!ok) {
