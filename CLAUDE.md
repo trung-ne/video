@@ -158,6 +158,7 @@ output/<id>/video.mp4 + production-report.json                    ← render
 
 ```bash
 npm run lean -- --project <id> [--from build|tts|align|compile|contact]
+npm run lean -- --project <id> --engine kokoro [--voice am_michael]   # tiếng Anh: Kokoro local (.venv-kokoro), không có tiếng Việt
 npm run contact-sheet -- --project <id> [--scene a,b]
 npm run render -- --project <id>          # --strict để ép strict trên project lean
 npm start                                 # Remotion Studio

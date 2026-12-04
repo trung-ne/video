@@ -2,12 +2,17 @@
  * One-command lean production run (QUALITY_PROFILE = "lean").
  *
  *   npm run lean -- --project <id> [--from build|tts|align|compile|contact]
- *     [--to build|tts|align|compile|contact] [--voice vi-VN-NamMinhNeural]
- *     [--lang vi] [--tts-retries 6] [--no-contact]
+ *     [--to build|tts|align|compile|contact] [--engine edge|kokoro]
+ *     [--voice vi-VN-NamMinhNeural] [--lang vi] [--tts-retries 6] [--no-contact]
  *
- * Runs, in order: build-storyboard → storyboard-to-tts → tts_edge (retried:
- * Edge TTS drops with NoAudioReceived; finished scenes are cached) →
- * align_words → compile-storyboard → contact sheets.
+ * Runs, in order: build-storyboard → storyboard-to-tts → TTS → align_words →
+ * compile-storyboard → contact sheets.
+ *
+ * TTS engines (both cache finished scenes and write the same durations.json):
+ *   edge   (default) — Edge TTS, retried: it drops with NoAudioReceived.
+ *   kokoro — local Kokoro-82M, no Vietnamese. Default voice am_michael, align
+ *            language en. Runs in .venv-kokoro (override: KOKORO_PYTHON).
+ *            The Kokoro lang_code is the voice's first letter (a=US, b=UK…).
  *
  * It stops before render on purpose: the contact sheets are the visual gate.
  * Review diagnostics/<id>/contact/sheet-*.png, fix storyboard-data.ts, re-run
@@ -21,6 +26,11 @@ import * as fs from "fs";
 import * as path from "path";
 
 const STAGES = ["build", "tts", "align", "compile", "contact"] as const;
+
+/** Kokoro lang_code (first letter of the voice id) → Whisper language. */
+const KOKORO_WHISPER_LANG: Record<string, string> = {
+  a: "en", b: "en", e: "es", f: "fr", h: "hi", i: "it", j: "ja", p: "pt", z: "zh",
+};
 type Stage = (typeof STAGES)[number];
 
 function arg(name: string): string | undefined {
@@ -68,8 +78,10 @@ function main(): void {
   const from = STAGES.indexOf(stageArg("--from", "build"));
   const to = STAGES.indexOf(stageArg("--to", "contact"));
   const want = (s: Stage) => STAGES.indexOf(s) >= from && STAGES.indexOf(s) <= to;
-  const voice = arg("--voice") ?? "vi-VN-NamMinhNeural";
-  const lang = arg("--lang") ?? "vi";
+  const engine = arg("--engine") ?? "edge";
+  if (engine !== "edge" && engine !== "kokoro") throw new Error("--engine must be edge or kokoro");
+  const voice = arg("--voice") ?? (engine === "kokoro" ? "am_michael" : "vi-VN-NamMinhNeural");
+  const lang = arg("--lang") ?? (engine === "kokoro" ? KOKORO_WHISPER_LANG[voice[0]] ?? "en" : "vi");
   const retries = Math.max(1, Number(arg("--tts-retries") ?? 6));
   const utf8 = { PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" };
   const storyboard = path.join(dir, "storyboard.json");
@@ -82,6 +94,24 @@ function main(): void {
 
   if (want("tts")) {
     must("split narration for TTS", "npx", ["ts-node", "scripts/storyboard-to-tts.ts", "--storyboard", storyboard]);
+    if (engine === "kokoro") {
+      const python = process.env.KOKORO_PYTHON ?? path.join(".venv-kokoro", "Scripts", "python.exe");
+      if (!fs.existsSync(python)) {
+        throw new Error(`${python} not found. Create it: py -3.11 -m venv .venv-kokoro && ` +
+          `.venv-kokoro\\Scripts\\python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu kokoro soundfile`);
+      }
+      must(`Kokoro TTS (${voice})`, python, [
+        "scripts/tts_kokoro.py",
+        "--scenes", path.join(dir, "tts_scenes.json"),
+        "--outdir", audioDir,
+        "--manifest", path.join(dir, "durations.json"),
+        "--voice", voice,
+        "--lang", voice[0],
+      ], utf8);
+    }
+  }
+
+  if (want("tts") && engine === "edge") {
     const ttsArgs = [
       "-3.11", "scripts/tts_edge.py",
       "--scenes", path.join(dir, "tts_scenes.json"),
