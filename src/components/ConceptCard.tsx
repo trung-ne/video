@@ -52,9 +52,9 @@ export const ConceptCard: React.FC<Props> = ({
   // under it — no bordered panel, no coloured fill. Without an icon the label
   // becomes a large hand-lettered word.
   if (card.variant === "icon") {
-    const iconBox = card.label ? h * 0.7 : h;
+    const iconBox = card.label ? h * 0.64 : h;
     const iconFit = card.label
-      ? fitTextToBox(card.label, Math.min(60, w * 0.12), 26, w, h * 0.27, 2)
+      ? fitTextToBox(card.label, Math.min(60, w * 0.12), 26, w, h * 0.34, 2)
       : undefined;
     const wordFit = !card.iconSrc && card.label
       ? fitTextToBox(card.label, Math.min(84, w * 0.13), 32, w, h, 4)
