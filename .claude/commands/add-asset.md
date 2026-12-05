@@ -1,4 +1,5 @@
 ---
+model: sonnet
 description: Bổ sung asset production còn thiếu vào generated-assets/ rồi rebuild manifest
 argument-hint: <logical ref hoặc mô tả asset cần thêm>
 ---

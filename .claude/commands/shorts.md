@@ -1,4 +1,5 @@
 ---
+model: opus
 description: Tự chọn 3 đoạn dễ viral từ video dài đã render, cắt thành 3 Short dọc + ghi chú đăng dần
 argument-hint: <project-id> [số short, mặc định 3]
 ---

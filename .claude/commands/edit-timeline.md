@@ -1,4 +1,5 @@
 ---
+model: opus
 description: Sửa nội dung video đúng tầng — storyboard là nguồn, timeline là compile output
 argument-hint: <project-id> + mô tả thay đổi
 ---

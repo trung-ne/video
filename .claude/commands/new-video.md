@@ -1,4 +1,5 @@
 ---
+model: opus
 description: Full lean pipeline — transcript → script.txt → storyboard → TTS → contact sheet → MP4
 argument-hint: <transcript-file> hoặc <project-id>
 ---

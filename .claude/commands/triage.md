@@ -1,4 +1,5 @@
 ---
+model: sonnet
 description: Read-only diagnosis of an explicit Route A failure
 argument-hint: <project-id | output report path>
 ---
