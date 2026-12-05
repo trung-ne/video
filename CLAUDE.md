@@ -187,7 +187,7 @@ npm run triage -- --report output/<id>/.runs/<run-id>/production-report.json   #
 
 - Windows + Python: đặt `PYTHONIOENCODING=utf-8` (đã có sẵn trong `npm run lean`).
 - Edge TTS hay lỗi `NoAudioReceived`: chạy lại, scene xong đã cache.
-- Video 18 phút: TTS ~10–20 phút, align vài phút, render ~3× thời lượng video.
+- Video 18 phút: TTS ~10–20 phút, align vài phút, render ~1,6× thời lượng video (4 tab Chrome song song, `--concurrency N` để đổi).
 - `COPILOT.md` có thay đổi của người dùng — không sửa, không commit.
 
 ## Tài liệu tham khảo

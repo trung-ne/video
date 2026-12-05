@@ -54,7 +54,8 @@ import {
   buildCanonicalTimelineIdentity,
   sameResolvedPath,
 } from "../src/engine/publicationIntegrity";
-import { createLinkedPublic, removeLinkedPublic } from "./linked-public";
+import { createUsedAssetsPublic, removeLinkedPublic } from "./linked-public";
+import { resolveAssetSrc } from "../src/engine/assetPaths";
 import {
   assertChunkProofBindingUnchanged,
   bindChunkProofToProject,
@@ -154,9 +155,10 @@ if (!selectedProjectId) {
 const outPath = valueOf("--out", defaultOutPath());
 const compositionId = valueOf("--composition", "CatExplainer");
 const isProxy = hasFlag("--proxy");
-// Parallel Chrome tabs. Default 1: tabs used to 404 on assets when the bundler
-// copied all of public/; linked-public.ts fixed that, so >1 is opt-in until proven.
-const renderConcurrency = Number(valueOf("--concurrency", process.env.RENDER_CONCURRENCY ?? "1"));
+// Parallel Chrome tabs. 4 is safe since images use <Img> (waits for load) and
+// the render public dir holds copies, not junctions (see linked-public.ts):
+// video-015 full render at 4 tabs matched 1 tab on every frame, ~1.75x faster.
+const renderConcurrency = Number(valueOf("--concurrency", process.env.RENDER_CONCURRENCY ?? "4"));
 if (!Number.isInteger(renderConcurrency) || renderConcurrency < 1 || renderConcurrency > 16) {
   console.error("--concurrency must be an integer from 1 to 16.");
   process.exit(1);
@@ -861,9 +863,12 @@ try {
     path.dirname(require.resolve("@remotion/cli/package.json")),
     "remotion-cli.js",
   );
-  // Link-based public dir: Windows bundles otherwise copy all of public/
-  // (≈1.3 GB) per render and assets went missing mid-render (404).
-  const linkedPublic = createLinkedPublic(typeof raw.audio === "string" ? [raw.audio] : []);
+  // Copies of only the files this timeline uses: Windows bundles would copy all
+  // of public/ (≈1.3 GB), and junction-linked files intermittently 404'd under
+  // parallel tabs. See linked-public.ts.
+  const usedPublic = createUsedAssetsPublic(raw, resolveAssetSrc, typeof raw.audio === "string" ? [raw.audio] : []);
+  const linkedPublic = usedPublic.dir;
+  console.log(`Render public dir: ${usedPublic.fileCount} referenced files copied.`);
   const remotionArgs = [
     remotionCli,
     "render",

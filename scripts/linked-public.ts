@@ -61,3 +61,45 @@ export function removeLinkedPublic(dir: string): void {
   }
   fs.rmdirSync(dir);
 }
+
+/**
+ * A temp public dir holding real COPIES of only the files a timeline uses.
+ *
+ * With parallel render tabs, files reached through the junctions above
+ * intermittently returned ENOENT (Remotion's server → 404, render cancelled;
+ * video-015 at 4 tabs). Copying the referenced files removes the junction
+ * from the request path while keeping the dir small. Every string in the
+ * timeline that names a file under public/ (directly or as a manifest alias)
+ * is copied; anything missed fails loudly as a 404, never silently.
+ */
+export function createUsedAssetsPublic(
+  timeline: unknown,
+  resolve: (ref: string) => string,
+  keepPaths: string[] = [],
+): { dir: string; fileCount: number } {
+  const realPublic = path.join(process.cwd(), "public");
+  const tmpPublic = fs.mkdtempSync(path.join(os.tmpdir(), "used-public-"));
+  const wanted = new Set<string>();
+  const consider = (value: string) => {
+    if (!value || value.length > 400 || /^(#|rgb|hsl|linear-|radial-|https?:)/.test(value)) return;
+    for (const candidate of [value, resolve(value)]) {
+      const rel = candidate.replace(/\\/g, "/").replace(/^\/+/, "").replace(/^public\//, "");
+      if (!rel || rel.includes("..")) continue;
+      const abs = path.join(realPublic, rel);
+      if (fs.existsSync(abs) && fs.statSync(abs).isFile()) wanted.add(rel);
+    }
+  };
+  const walk = (node: unknown) => {
+    if (typeof node === "string") consider(node);
+    else if (Array.isArray(node)) node.forEach(walk);
+    else if (node && typeof node === "object") Object.values(node).forEach(walk);
+  };
+  walk(timeline);
+  keepPaths.forEach(consider);
+  for (const rel of wanted) {
+    const dst = path.join(tmpPublic, rel);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(path.join(realPublic, rel), dst);
+  }
+  return { dir: tmpPublic, fileCount: wanted.size };
+}
