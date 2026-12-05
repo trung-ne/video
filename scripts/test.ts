@@ -54,6 +54,7 @@ import { injectLiveliness } from "../src/engine/liveliness";
 import { resolveAuthoredAssets } from "../src/engine/authoredAssets";
 import { approvedPhotoPaths, isApprovedNoFacePhoto } from "../src/engine/photoPolicy";
 import { fitTextToBox } from "../src/engine/textLayout";
+import { planShort, planShorts, wrapText } from "../src/engine/shortsPlan";
 import { getPaletteSaturationScale, listManifestAssetPaths, listResolvableRefs } from "../src/engine/assetPaths";
 import { buildSystemPrompt, listAvailableAssets, listAvailableBackgrounds } from "../src/ai/systemPrompt";
 import { DEFAULT_PROXY_SCALE, getScaledDimensions } from "../src/engine/renderDimensions";
@@ -4587,6 +4588,44 @@ test("icon visual style drops caption pills and discs; subtitles can be switched
   assert.ok(icon.scenes[1].cards!.every((card) => card.variant === "icon"));
   const events = compileScenes(icon as any).events as any[];
   assert.ok(!events.some((e) => e.type === "text" && e.style === "SUBTITLE"));
+});
+
+test("shorts cut on scene boundaries and join ranges in authored order", () => {
+  const scenes = [
+    { id: "s1", startFrame: 0, durationFrames: 300 },
+    { id: "s2", startFrame: 300, durationFrames: 150 },
+    { id: "s3", startFrame: 450, durationFrames: 600 },
+    { id: "s4", startFrame: 1050, durationFrames: 450 },
+  ];
+  const plan = planShort({ id: "hook-a", hook: "Big number", ranges: [["s3", "s4"], ["s1", "s1"]] }, scenes, 30, "Full video");
+  assert.deepStrictEqual(plan.segments.map((s) => [s.startSeconds, s.durationSeconds]), [[15, 35], [0, 10]]);
+  assert.strictEqual(plan.totalSeconds, 45);
+  assert.strictEqual(plan.cta, "Full video");
+  assert.deepStrictEqual(plan.warnings, []);
+  const long = planShort({ id: "long", hook: "x", ranges: [["s1", "s4"]] }, scenes.map((s) => ({ ...s, durationFrames: s.durationFrames * 2, startFrame: s.startFrame * 2 })), 30, "cta");
+  assert.ok(long.warnings.some((w) => w.includes("over 60s")));
+});
+
+test("shorts reject unknown, backwards, overlapping, too-short and duplicate picks", () => {
+  const scenes = [
+    { id: "s1", startFrame: 0, durationFrames: 300 },
+    { id: "s2", startFrame: 300, durationFrames: 300 },
+    { id: "s3", startFrame: 600, durationFrames: 30 },
+  ];
+  assert.throws(() => planShort({ id: "a", hook: "h", ranges: [["s1", "nope"]] }, scenes, 30, "c"), /unknown scene/);
+  assert.throws(() => planShort({ id: "a", hook: "h", ranges: [["s2", "s1"]] }, scenes, 30, "c"), /backwards/);
+  assert.throws(() => planShort({ id: "a", hook: "h", ranges: [["s1", "s2"], ["s2", "s2"]] }, scenes, 30, "c"), /two ranges/);
+  assert.throws(() => planShort({ id: "a", hook: "h", ranges: [["s3", "s3"]] }, scenes, 30, "c"), /too short/);
+  assert.throws(() => planShort({ id: "Bad Id", hook: "h", ranges: [["s1", "s1"]] }, scenes, 30, "c"), /id must be/);
+  assert.throws(() => planShort({ id: "a", hook: "", ranges: [["s1", "s1"]] }, scenes, 30, "c"), /hook is empty/);
+  const twin = { id: "a", hook: "h", ranges: [["s1", "s1"]] as Array<[string, string]> };
+  assert.throws(() => planShorts([twin, twin], scenes, 30, "c"), /Duplicate short id/);
+});
+
+test("shorts hook wrap keeps whole words and refuses text that needs too many lines", () => {
+  assert.deepStrictEqual(wrapText("Korea's stock market fell 18% in days", 20, 3), ["Korea's stock market", "fell 18% in days"]);
+  assert.deepStrictEqual(wrapText("Supercalifragilisticexpialidocious", 10, 2), ["Supercalifragilisticexpialidocious"]);
+  assert.throws(() => wrapText("one two three four five six seven", 5, 2), /shorten it/);
 });
 
 async function runTests(): Promise<void> {

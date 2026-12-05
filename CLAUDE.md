@@ -134,6 +134,23 @@ stage trùng sang stage khác — tránh để không mất ý). Anchor hợp l�
 - Nhịp: giải thích dài hơn, cao trào ngắn và dồn; sau reveal lớn để khoảng thở.
 - Khép vòng: hình ảnh ở hook quay lại ở kết.
 
+## Shorts quảng cáo (cắt từ video dài đã render)
+
+Sau `npm run render`, cắt 4–6 short dọc 1080×1920 để quảng bá video dài:
+1. `npm run shorts -- --project <id> --list` — danh sách scene kèm thời gian + lời đọc.
+2. Viết tay `projects/<id>/shorts.ts` (mẫu: [video-015](projects/video-015-en-korea-leverage-full-v2/shorts.ts)):
+   `SHORTS_CTA` + mỗi short `{ id, hook, ranges: [["v2-001","v2-003"], …] }`. Dải scene
+   phát theo thứ tự viết, ghép được đoạn không liền nhau; cắt luôn đúng biên scene.
+3. `npm run shorts -- --project <id> [--only a,b]` → `output/<id>/shorts/<id>.mp4`
+   (nền mờ, hook trên, video 16:9 giữa, CTA 4 giây cuối).
+
+Chọn đoạn là quyết định biên tập, không chấm điểm tự động. Đoạn dễ viral: con số sốc,
+nghịch lý/phản trực giác, ví dụ tính tiền cụ thể, sự thật lạ (jeonse, "ants"), bài học
+phổ quát, góc đồng cảm "đặt mình vào vai". Mỗi short tự đứng được: câu đầu phải tự gây
+tò mò (không mở bằng "And…", "So…", không cần ngữ cảnh trước), kết ở một ý trọn; 25–60s;
+bỏ lời chào/kêu gọi đăng ký của video gốc. Hook ≤ 2 dòng (~40 ký tự), không lặp nguyên
+văn câu đầu. Script chặn nếu `video.mp4` lệch thời lượng với `timeline.json` (render cũ).
+
 ## Asset
 
 - Viết **ref logic** (`characters/cat_explain`, `finance/money`, `props/book`,
