@@ -15,7 +15,6 @@ import { AuthoredTransitionReceipt, Scene, SceneTimeline, SceneEntity, SceneBeat
 import { Storyboard, SceneBrief, AlignedWord } from "../types/storyboard";
 import { VISUAL_GRAMMARS, applyShot, applyVisualStyle, buildItemsOf, BuildChainContext, GrammarContext, GrammarResult } from "./visualGrammars";
 import { STAGE_ANCHORS } from "./stageAnchors";
-import { getAssetGeometry, getContentScale } from "./assetPaths";
 import { selectEntranceStyle } from "./entrancePolicy";
 import {
   SceneTimingSource,
@@ -515,20 +514,9 @@ function applyAuthoredBeatTransitions(
     if (prop.src === targetAssetId) {
       throw new Error(`${brief.id} authored swap_asset:${targetSlot} keeps the same rendered prop ${targetAssetId}.`);
     }
-    // Different art fills its box differently; keep the swapped prop's visible
-    // size equal to the one it replaces so it cannot grow onto the cat.
-    const visibleExtent = (src: string) => {
-      const geometry = getAssetGeometry(src);
-      return getContentScale(src) * Math.max(
-        geometry.contentBox.width * Math.min(1.8, Math.max(0.05, geometry.aspectRatio)),
-        geometry.contentBox.height,
-      );
-    };
-    const sizeRatio = Math.min(1.4, Math.max(0.6, visibleExtent(prop.src) / Math.max(0.01, visibleExtent(targetAssetId))));
     result.entities.push({
       ...prop,
       src: targetAssetId,
-      scale: (prop.scale ?? 1) * sizeRatio,
       enterAnimation: "none",
       enterDelay: delay,
       emphasize: undefined,
