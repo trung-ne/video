@@ -11,15 +11,15 @@
     "sceneTimingSource": "durations",
     "beatTimingSource": "proportional",
     "beatTimingSummary": {
-      "sentence-boundary": 54,
-      "aligned-words": 63,
+      "sentence-boundary": 52,
+      "aligned-words": 65,
       "authored-beat": 3
     },
     "measuredSceneCount": 120,
     "audioSeconds": 1189.345,
     "audioSha256": "bd707f791659a8d929a5045ea59440d7c4a9c7904281589e267d68c3171c342a",
-    "storyboardChecksum": "81e42ca3c125e0295d5f4bf7985a68bb858c82b6e3af16d4d584a2e9eb017a89",
-    "durationsChecksum": "de1f31b233c0f69be61510264093340ca022543fd49e4f57a8a62a001e1ef3e3",
+    "storyboardChecksum": "82506b0a4acc5ae757bc842704d0092214b613b3bdac57a17a411d753d589189",
+    "durationsChecksum": "6e3149490be7d95129c31f8da4c455eb038f49d4218c8dce14cf1a828ae1076f",
     "wordsChecksum": "e7f062bd327cd6ad4ecbc049c780492abc813db64b98db14c692751434ec60ad",
     "subtitleTiming": {
       "source": "canonical-tts-scenes",
@@ -370,7 +370,7 @@
           "assetId": "v2-004-prop",
           "src": "styles/d/generated-assets/icons/finance-trending-up.png",
           "slot": "RIGHT",
-          "scale": 2.2,
+          "scale": 2.1902099270943878,
           "enterDelay": 412,
           "enterAnimation": "none",
           "clearPrevious": [
@@ -1113,7 +1113,7 @@
             "x": 0.76,
             "y": 0.59
           },
-          "scale": 1.1,
+          "scale": 1.0947328594643546,
           "motionPolicy": "fixed",
           "enterDelay": 196,
           "enterAnimation": "none",
@@ -4213,7 +4213,7 @@
             "x": 0.76,
             "y": 0.59
           },
-          "scale": 1.1,
+          "scale": 1.10242723450873,
           "motionPolicy": "fixed",
           "enterDelay": 146,
           "enterAnimation": "none",
@@ -5250,19 +5250,32 @@
       },
       "visualRegister": "full_tableau",
       "visualGrammar": "TABLEAU",
-      "beatTimingSource": "sentence-boundary",
-      "authoredTransitionReceipts": [],
+      "beatTimingSource": "aligned-words",
+      "authoredTransitionReceipts": [
+        {
+          "beatText": "carrying leverage",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "frame": 265,
+          "renderedComponentIds": [
+            "v2-049-prop"
+          ],
+          "fromState": "people/person",
+          "toState": "finance/loan"
+        }
+      ],
       "semanticTakeaway": "an investor in a packed stadium",
       "semanticAction": "A million ants in one direction, many carrying leverage.",
       "assetResolutionNotes": [],
       "semanticAssetIds": [
         "characters/cat_investor_phone",
         "people/person",
+        "finance/loan",
         "assets/scenes/stadium.svg"
       ],
       "heroVisual": false,
       "focalType": "full_scene",
-      "visualFingerprint": "TABLEAU|full_tableau|stage:stadium|1a:1p|free,stand|none|none|none",
+      "visualFingerprint": "TABLEAU|full_tableau|stage:stadium|1a:2p|free,free,stand|none|none|none",
       "silentFrameTakeaway": "an investor in a packed stadium",
       "focalOccupancyTarget": 0.18,
       "noveltyFromPrevious": [
@@ -5296,26 +5309,43 @@
           "src": "styles/d/generated-assets/characters/cat_investor_phone.png",
           "anchor": "stand",
           "enterAnimation": "fadeIn",
-          "enterDelay": 6
+          "enterDelay": 6,
+          "emphasize": {
+            "animation": "pulse",
+            "delay": 259,
+            "duration": 22
+          }
         },
         {
           "assetId": "v2-049-prop",
           "src": "styles/d/generated-assets/icons/people-person.png",
           "position": {
-            "x": 0.6,
-            "y": 0.6799999999999999
+            "x": 0.76,
+            "y": 0.59
           },
           "scale": 1.1,
           "motionPolicy": "fixed",
-          "allowOverlapWith": [
-            "v2-049-a"
-          ],
           "enterDelay": 24,
           "emphasize": {
             "animation": "pulse",
             "delay": 24,
             "duration": 20
           }
+        },
+        {
+          "assetId": "v2-049-prop",
+          "src": "styles/d/generated-assets/icons/finance-loan.png",
+          "position": {
+            "x": 0.76,
+            "y": 0.59
+          },
+          "scale": 1.1017138868460743,
+          "motionPolicy": "fixed",
+          "enterDelay": 265,
+          "enterAnimation": "none",
+          "clearPrevious": [
+            "v2-049-prop"
+          ]
         }
       ],
       "texts": [],
@@ -6356,7 +6386,7 @@
           "assetId": "v2-058-prop",
           "src": "styles/d/generated-assets/icons/finance-loan.png",
           "slot": "RIGHT",
-          "scale": 2.2,
+          "scale": 2.2027559300484874,
           "enterDelay": 159,
           "enterAnimation": "none",
           "clearPrevious": [
@@ -7640,7 +7670,7 @@
           "assetId": "v2-071-prop",
           "src": "styles/d/generated-assets/icons/finance-trending-up.png",
           "slot": "RIGHT",
-          "scale": 2.2,
+          "scale": 2.2001981577514096,
           "enterDelay": 277,
           "enterAnimation": "none",
           "clearPrevious": [
@@ -9228,7 +9258,7 @@
           "assetId": "v2-086-prop",
           "src": "styles/d/generated-assets/icons/finance-loan.png",
           "slot": "RIGHT",
-          "scale": 2.2,
+          "scale": 2.201713996534833,
           "enterDelay": 427,
           "enterAnimation": "none",
           "clearPrevious": [
@@ -9363,7 +9393,7 @@
             "x": 0.76,
             "y": 0.59
           },
-          "scale": 1.1,
+          "scale": 1.099319940808421,
           "motionPolicy": "fixed",
           "enterDelay": 304,
           "enterAnimation": "none",
@@ -9845,19 +9875,32 @@
       },
       "visualRegister": "full_tableau",
       "visualGrammar": "TABLEAU",
-      "beatTimingSource": "sentence-boundary",
-      "authoredTransitionReceipts": [],
+      "beatTimingSource": "aligned-words",
+      "authoredTransitionReceipts": [
+        {
+          "beatText": "even forms of leverage",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "frame": 348,
+          "renderedComponentIds": [
+            "v2-092-prop"
+          ],
+          "fromState": "finance/stock",
+          "toState": "finance/loan"
+        }
+      ],
       "semanticTakeaway": "investor at the airport with foreign stocks",
       "semanticAction": "Large foreign holdings, including leverage banned at home.",
       "assetResolutionNotes": [],
       "semanticAssetIds": [
         "characters/cat_investor_contract",
         "finance/stock",
+        "finance/loan",
         "assets/scenes/airport.svg"
       ],
       "heroVisual": false,
       "focalType": "full_scene",
-      "visualFingerprint": "TABLEAU|full_tableau|stage:airport|1a:1p|free,stand|none|none|none",
+      "visualFingerprint": "TABLEAU|full_tableau|stage:airport|1a:2p|free,free,stand|none|none|none",
       "silentFrameTakeaway": "investor at the airport with foreign stocks",
       "focalOccupancyTarget": 0.18,
       "noveltyFromPrevious": [
@@ -9902,26 +9945,43 @@
           "src": "styles/d/generated-assets/characters/cat_investor_contract.png",
           "anchor": "stand",
           "enterAnimation": "fadeIn",
-          "enterDelay": 6
+          "enterDelay": 6,
+          "emphasize": {
+            "animation": "pulse",
+            "delay": 342,
+            "duration": 22
+          }
         },
         {
           "assetId": "v2-092-prop",
           "src": "styles/d/generated-assets/icons/finance-stock.png",
           "position": {
-            "x": 0.6,
-            "y": 0.58
+            "x": 0.24,
+            "y": 0.59
           },
           "scale": 1.1,
           "motionPolicy": "fixed",
-          "allowOverlapWith": [
-            "v2-092-a"
-          ],
           "enterDelay": 24,
           "emphasize": {
             "animation": "pulse",
             "delay": 24,
             "duration": 20
           }
+        },
+        {
+          "assetId": "v2-092-prop",
+          "src": "styles/d/generated-assets/icons/finance-loan.png",
+          "position": {
+            "x": 0.24,
+            "y": 0.59
+          },
+          "scale": 1.1052924825806771,
+          "motionPolicy": "fixed",
+          "enterDelay": 348,
+          "enterAnimation": "none",
+          "clearPrevious": [
+            "v2-092-prop"
+          ]
         }
       ],
       "texts": [],
@@ -10790,7 +10850,7 @@
             "x": 0.76,
             "y": 0.59
           },
-          "scale": 1.1,
+          "scale": 1.098164854214742,
           "motionPolicy": "fixed",
           "enterDelay": 190,
           "enterAnimation": "none",
@@ -11292,7 +11352,7 @@
           "assetId": "v2-105-prop",
           "src": "styles/d/generated-assets/icons/finance-loan.png",
           "slot": "RIGHT",
-          "scale": 2.2,
+          "scale": 2.210351152604485,
           "enterDelay": 157,
           "enterAnimation": "none",
           "clearPrevious": [

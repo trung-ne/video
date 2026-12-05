@@ -468,7 +468,10 @@ export const SCENES: LeanAuthoredScene[] = [
     grammar: "TABLEAU", emotion: "concern",
     purpose: "A million ants in one direction, many carrying leverage.",
     viewerFocus: "an investor in a packed stadium",
-    slots: { stage: "assets/scenes/stadium.svg", who: "characters/cat_investor_phone", anchorA: "stand", prop: "people/person", propPlacement: "held" },
+    slots: { stage: "assets/scenes/stadium.svg", who: "characters/cat_investor_phone", anchorA: "stand", prop: "people/person", propPlacement: "right" },
+    beats: [
+      { text: "carrying leverage", importance: 0.7, kind: "keyword", action: "swap_asset", targetSlot: "prop", targetAssetId: "finance/loan" },
+    ],
   },
 
   // ── The retail mistakes: one canvas that grows ───────────────────────
@@ -855,7 +858,10 @@ export const SCENES: LeanAuthoredScene[] = [
     grammar: "TABLEAU", emotion: "concern",
     purpose: "Large foreign holdings, including leverage banned at home.",
     viewerFocus: "investor at the airport with foreign stocks",
-    slots: { stage: "assets/scenes/airport.svg", who: "characters/cat_investor_contract", anchorA: "stand", prop: "finance/stock", propPlacement: "held" },
+    slots: { stage: "assets/scenes/airport.svg", who: "characters/cat_investor_contract", anchorA: "stand", prop: "finance/stock", propPlacement: "left" },
+    beats: [
+      { text: "even forms of leverage", importance: 0.7, kind: "keyword", action: "swap_asset", targetSlot: "prop", targetAssetId: "finance/loan" },
+    ],
   },
   {
     marker: "If you cannot play on the home field",

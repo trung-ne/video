@@ -3230,7 +3230,7 @@
         "who": "characters/cat_investor_phone",
         "anchorA": "stand",
         "prop": "people/person",
-        "propPlacement": "held"
+        "propPlacement": "right"
       },
       "visualRegister": "full_tableau",
       "semanticVisual": {
@@ -3241,6 +3241,16 @@
       "focalType": "full_scene",
       "silentFrameTakeaway": "an investor in a packed stadium",
       "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "carrying leverage",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "targetAssetId": "finance/loan"
+        }
+      ],
       "visualFingerprint": "TABLEAU|full_tableau|full_scene|stage|prop,prop,actor|medium|none|none|none",
       "assetRequests": [
         {
@@ -6101,7 +6111,7 @@
         "who": "characters/cat_investor_contract",
         "anchorA": "stand",
         "prop": "finance/stock",
-        "propPlacement": "held"
+        "propPlacement": "left"
       },
       "visualRegister": "full_tableau",
       "semanticVisual": {
@@ -6112,6 +6122,16 @@
       "focalType": "full_scene",
       "silentFrameTakeaway": "investor at the airport with foreign stocks",
       "focalOccupancyTarget": 0.18,
+      "beats": [
+        {
+          "text": "even forms of leverage",
+          "importance": 0.7,
+          "kind": "keyword",
+          "action": "swap_asset",
+          "targetSlot": "prop",
+          "targetAssetId": "finance/loan"
+        }
+      ],
       "visualFingerprint": "TABLEAU|full_tableau|full_scene|stage|prop,prop,actor|medium|none|none|none",
       "assetRequests": [
         {
