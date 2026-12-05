@@ -46,7 +46,7 @@ npm run check
 
 | Trong CLAUDE.md | Với Codex |
 |---|---|
-| `/new-video`, `/render`, `/shorts`, `/add-asset`, `/preview`, `/triage`, `/validate`, `/edit-timeline`, `/list-assets` | Đọc `.claude/commands/<tên>.md` rồi làm theo từng bước |
+| `/new-video`, `/translate-video`, `/render`, `/shorts`, `/add-asset`, `/preview`, `/triage`, `/validate`, `/edit-timeline`, `/list-assets` | Đọc `.claude/commands/<tên>.md` rồi làm theo từng bước |
 | `/generate` | **Bị khóa**, không làm |
 | Agent `visual-reviewer` | Đọc `.claude/agents/visual-reviewer.md`, tự mở và xem từng ảnh `diagnostics/<id>/contact/sheet-*.png` theo checklist đó; chỉ báo lỗi kèm cách sửa, chưa sửa ngay |
 
