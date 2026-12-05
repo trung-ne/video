@@ -1,5 +1,5 @@
 import React from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { Img, useCurrentFrame, useVideoConfig } from "remotion";
 import { CardState } from "../engine/timelineEngine";
 import { getContentScale, resolveAssetSrc } from "../engine/assetPaths";
 import { fitTextToBox } from "../engine/textLayout";
@@ -66,7 +66,7 @@ export const ConceptCard: React.FC<Props> = ({
       <div style={{ ...motion, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         {card.iconSrc && (
           <div style={{ width: w, height: iconBox, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <img
+            <Img
               src={staticFile(iconPath)}
               style={{
                 width: "100%", height: "100%", objectFit: "contain",
@@ -157,7 +157,7 @@ export const ConceptCard: React.FC<Props> = ({
               alignItems: "center",
               justifyContent: "center",
             }}>
-              <img
+              <Img
                 src={staticFile(iconPath)}
                 style={{
                   width: "100%",

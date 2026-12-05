@@ -76,7 +76,7 @@ loadLocalEnvironment();
 
 const args = process.argv.slice(2);
 
-const VALUE_FLAGS = new Set(["--project", "--timeline", "--out", "--composition", "--frames", "--scene", "--halo-scenes", "--quality-scope"]);
+const VALUE_FLAGS = new Set(["--project", "--timeline", "--out", "--composition", "--frames", "--scene", "--halo-scenes", "--quality-scope", "--concurrency"]);
 const BOOLEAN_FLAGS = new Set([
   "--proxy",
   "--skip-validate",
@@ -154,6 +154,13 @@ if (!selectedProjectId) {
 const outPath = valueOf("--out", defaultOutPath());
 const compositionId = valueOf("--composition", "CatExplainer");
 const isProxy = hasFlag("--proxy");
+// Parallel Chrome tabs. Default 1: tabs used to 404 on assets when the bundler
+// copied all of public/; linked-public.ts fixed that, so >1 is opt-in until proven.
+const renderConcurrency = Number(valueOf("--concurrency", process.env.RENDER_CONCURRENCY ?? "1"));
+if (!Number.isInteger(renderConcurrency) || renderConcurrency < 1 || renderConcurrency > 16) {
+  console.error("--concurrency must be an integer from 1 to 16.");
+  process.exit(1);
+}
 const isChunkProof = hasFlag("--chunk-proof");
 const qualityScopePath = valueOf("--quality-scope");
 let qualityScope: QualityScope = { kind: "global" };
@@ -866,9 +873,7 @@ try {
     `--props=${propsTmpFile}`,
     `--public-dir=${linkedPublic}`,
     "--log=info",
-    // Parallel Chrome tabs intermittently lose static production assets on this
-    // Windows renderer. A single tab keeps the bundled public tree stable.
-    "--concurrency=1",
+    `--concurrency=${renderConcurrency}`,
     "--codec=h264",
     isProxy ? `--scale=${DEFAULT_PROXY_SCALE}` : `--video-bitrate=${referenceQuality.encoding.targetVideoBitrate}`,
     // Remotion CLI exposes FFmpeg's rate-control options as --max-rate and

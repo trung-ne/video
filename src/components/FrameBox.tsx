@@ -1,5 +1,5 @@
 import React from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { Img, useCurrentFrame, useVideoConfig } from "remotion";
 import { FrameBoxState } from "../engine/timelineEngine";
 import { getPaletteSaturationScale, resolveAssetSrc } from "../engine/assetPaths";
 import { getEnterAnimation } from "../animations";
@@ -98,7 +98,7 @@ export const FrameBox: React.FC<Props> = ({
             )
           ) : (
             <>
-              <img src={src} style={{
+              <Img src={src} style={{
                 width: "100%", height: "100%", objectFit: frameBox.objectFit, background: "#FFFFFF",
                 filter: `saturate(${saturationScale}) contrast(0.98)`,
               }} />

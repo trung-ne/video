@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { Img, interpolate, useCurrentFrame } from "remotion";
 import { BackgroundState } from "../engine/timelineEngine";
 
 interface Props {
@@ -86,7 +86,7 @@ export const BackgroundLayer: React.FC<Props> = ({
               height,
             }}
           >
-            <img
+            <Img
               src={bg.src}
               style={{
                 width: "100%",
