@@ -106,7 +106,7 @@ function buildFilter(plan: ShortPlan, workDir: string): string {
   );
   parts.push(`[fgsrc]scale=${W}:${FG_H}[fg]`);
 
-  const hookLines = wrapText(plan.hook, 20, 3);
+  const hookLines = wrapText(plan.hook, 20, 2);
   const hookTop = FG_Y - 56 - hookLines.length * HOOK_LINE;
   const ctaLines = wrapText(plan.cta, 26, 2);
   const ctaTop = FG_Y + FG_H + 64;

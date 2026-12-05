@@ -44,4 +44,23 @@ export const SHORTS: ShortSpec[] = [
     hook: "The market's most dangerous trap",
     ranges: [["v2-104", "v2-107"]],
   },
+  // Batch 2 — 2026-12-05
+  {
+    // Paradox: the heaviest traders take the most risk and do no better.
+    id: "margin-paradox",
+    hook: "Riskier traders, worse results",
+    ranges: [["v2-056", "v2-057"], ["v2-060", "v2-061"]],
+  },
+  {
+    // Universal lesson: frictionless trading multiplies bad decisions.
+    id: "too-easy",
+    hook: "Why easy trading hurts you",
+    ranges: [["v2-077", "v2-078"], ["v2-082", "v2-082"]],
+  },
+  {
+    // Policy angle: bans move speculation, they don't end it.
+    id: "ban-like-water",
+    hook: "Why bans never stop speculation",
+    ranges: [["v2-095", "v2-demand-moves"], ["v2-094", "v2-094"]],
+  },
 ];

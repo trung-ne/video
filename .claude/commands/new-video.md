@@ -25,6 +25,8 @@ cũ (không khai `QUALITY_PROFILE`) dùng hợp đồng legacy:
    `diagnostics/<id>/contact/`, hoặc tự xem. Sửa scene bị báo, chạy
    `npm run lean -- --project <id> --from build`. Tối đa 2 vòng sửa cho cùng một lỗi.
 6. **`npm run render -- --project <id>`** → `output/<id>/video.mp4`.
+7. **Gợi ý bước tiếp:** khi báo xong, nhắc người dùng chạy `/shorts <id>` để cắt 3 Short
+   quảng cáo (chạy lại sau vài ngày cho lô mới). Không tự chạy trừ khi được yêu cầu.
 
 ## Điều kiện hoàn thành
 
