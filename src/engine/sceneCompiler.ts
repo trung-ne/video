@@ -53,6 +53,8 @@ export function compileScenes(input: SceneTimeline): Timeline {
     durationInFrames: input.durationInFrames,
     audio: input.audio,
     background: input.background ?? "#FAFAF8",
+    // Spoken language (from alignment) — the renderer picks CJK fonts by it.
+    language: input.timingProvenance?.subtitleTiming?.language,
     events,
   };
 }

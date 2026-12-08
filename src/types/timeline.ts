@@ -256,5 +256,7 @@ export interface Timeline {
   durationInFrames: number;
   audio?: string;       // path relative to public/
   background?: string;  // hex color or image path, default "#FAFAF8"
+  /** Spoken language, e.g. "ja" — selects CJK fonts (see engine/scriptFonts.ts). */
+  language?: string;
   events: TimelineEvent[];
 }

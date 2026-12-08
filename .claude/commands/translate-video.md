@@ -15,25 +15,28 @@ Mẫu đã làm: `video-015-en-korea-leverage-full-v2` (bản tiếng Anh của 
 | lang | Engine / voice | `--lang` align | Ghi chú |
 |---|---|---|---|
 | en | `--engine kokoro --voice am_michael` (tự nhiên nhất) hoặc Edge `en-US-GuyNeural` | en | |
-| ja | Edge `ja-JP-KeitaNeural` / `ja-JP-NanamiNeural` | ja | **Cần sửa font trước** — xem dưới |
+| ja | Edge `ja-JP-KeitaNeural` / `ja-JP-NanamiNeural` | ja | font tự chọn theo `--lang` — xem dưới |
 | ko | Edge `ko-KR-InJoonNeural` / `ko-KR-SunHiNeural` | ko | |
 | zh | Edge `zh-CN-YunxiNeural` / `zh-CN-XiaoxiaoNeural` | zh | |
 | khác | Edge `<locale>-<Name>Neural` | mã ISO 2 chữ | Hỏi người dùng nếu không rõ giọng |
 
-## Font (đã kiểm tra 2026-12-06)
+## Font (sửa 2026-12-09)
 
-Render dùng font hệ thống (`'Segoe UI', …, sans-serif`), không có webfont. Máy hiện có
-Yu Gothic, Malgun Gothic, Microsoft YaHei → **ko và zh hiển thị đúng, không ô vuông**.
-**ja bị lỗi:** không có `lang="ja"` nên chữ Hán bị vẽ bằng font Trung (YaHei) trong khi
-kana dùng font Nhật — lệch kiểu chữ, sai tự dạng. Trước video tiếng Nhật đầu tiên phải
-sửa code chung (đặt `lang` hoặc font stack theo ngôn ngữ project) — dừng và báo người
-dùng nếu chưa sửa. Ngôn ngữ chưa có trong bảng (Thái, Ả Rập, Hindi…): render thử một
-khung có chữ đó và xem ảnh trước khi viết storyboard.
+Font chọn theo ngôn ngữ đọc (`--lang` → alignment → `timeline.language`), code ở
+[scriptFonts.ts](../../src/engine/scriptFonts.ts):
+- **Video:** khung gốc mang `lang` + ép stack `'Segoe UI', <font CJK>` — ja: Yu Gothic UI
+  (đúng tự dạng Nhật, không rơi về font Trung), ko: Malgun Gothic, zh: Microsoft YaHei UI.
+  Chữ Latin/số vẫn là Segoe UI.
+- **Shorts:** hook/CTA vẽ bằng YuGothB / malgunbd / msyhbd; ja/zh ngắt dòng theo ký tự
+  (、。」 không đứng đầu dòng), chữ CJK tính rộng gấp đôi.
+- Vì vậy **`--lang` phải đúng** khi chạy `npm run lean` — sai lang là sai font.
+- Ngôn ngữ chưa có trong bảng (Thái, Ả Rập, Hindi…): render thử một khung có chữ đó
+  và xem ảnh trước khi viết storyboard; thêm vào `scriptFonts.ts` nếu cần font riêng.
 
 ## Các bước
 
 1. **Kiểm tra gốc:** đọc `projects/<gốc>/script.txt`, `storyboard-data.ts`; xác nhận
-   `QUALITY_PROFILE = "lean"`. Kiểm tra font theo mục trên.
+   `QUALITY_PROFILE = "lean"`. Ngôn ngữ ngoài bảng → kiểm tra font theo mục trên.
 2. **Tạo project:** `projects/<số mới>-<lang>-<slug>/`. Số mới = số lớn nhất trong
    `projects/` + 1. Chép `transcript.txt` gốc (để truy nguồn) — **không** chép file sinh ra
    (`storyboard.json`, `timeline.json`, audio, `words.json`…).

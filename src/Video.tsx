@@ -17,6 +17,7 @@ import { PaperCard } from "./components/PaperCard";
 import { FrameBox } from "./components/FrameBox";
 import { TransitionOverlay } from "./components/TransitionOverlay";
 import { getPaletteSaturationScale, resolveAssetSrc } from "./engine/assetPaths";
+import { htmlLang, scriptFontCss, timelineLanguage } from "./engine/scriptFonts";
 
 interface Props {
   timeline: Timeline;
@@ -61,8 +62,13 @@ export const CatExplainerVideo: React.FC<Props> = ({ timeline }) => {
     };
   });
 
+  // CJK videos: lang + font rule so Han characters get the right national glyphs.
+  const lang = htmlLang(timelineLanguage(timeline));
+  const fontCss = scriptFontCss(lang);
+
   return (
-    <AbsoluteFill style={{ overflow: "hidden", background: defaultBg }}>
+    <AbsoluteFill lang={lang} style={{ overflow: "hidden", background: defaultBg }}>
+      {fontCss && <style>{fontCss}</style>}
       {/* Audio track */}
       {timeline.audio && (
         <Audio src={staticFile(timeline.audio)} />

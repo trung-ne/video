@@ -54,7 +54,9 @@ import { injectLiveliness } from "../src/engine/liveliness";
 import { resolveAuthoredAssets } from "../src/engine/authoredAssets";
 import { approvedPhotoPaths, isApprovedNoFacePhoto } from "../src/engine/photoPolicy";
 import { fitTextToBox } from "../src/engine/textLayout";
-import { planShort, planShorts, wrapText } from "../src/engine/shortsPlan";
+import { planShort, planShorts, textUnits, wrapText } from "../src/engine/shortsPlan";
+import { htmlLang, scriptFontCss, shortsFontFile, timelineLanguage, wrapsPerCharacter, DEFAULT_SHORTS_FONT } from "../src/engine/scriptFonts";
+import { loadTimeline } from "../src/engine/loadTimeline";
 import { getPaletteSaturationScale, listManifestAssetPaths, listResolvableRefs } from "../src/engine/assetPaths";
 import { buildSystemPrompt, listAvailableAssets, listAvailableBackgrounds } from "../src/ai/systemPrompt";
 import { DEFAULT_PROXY_SCALE, getScaledDimensions } from "../src/engine/renderDimensions";
@@ -4626,6 +4628,49 @@ test("shorts hook wrap keeps whole words and refuses text that needs too many li
   assert.deepStrictEqual(wrapText("Korea's stock market fell 18% in days", 20, 3), ["Korea's stock market", "fell 18% in days"]);
   assert.deepStrictEqual(wrapText("Supercalifragilisticexpialidocious", 10, 2), ["Supercalifragilisticexpialidocious"]);
   assert.throws(() => wrapText("one two three four five six seven", 5, 2), /shorten it/);
+});
+
+test("CJK hooks wrap per character with kinsoku and count full-width glyphs double", () => {
+  assert.strictEqual(textUnits("株18%"), 5);
+  // 20-unit budget = 10 kana/kanji per line; 、 and 。 never start a line.
+  assert.deepStrictEqual(
+    wrapText("借金で株を買う人が、なぜこんなに多いのか。", 20, 3, true),
+    ["借金で株を買う人が、", "なぜこんなに多いの", "か。"],
+  );
+  assert.deepStrictEqual(wrapText("KOSPIが数日で18%急落", 20, 2, true), ["KOSPIが数日で18%急落"]);
+  assert.deepStrictEqual(wrapText("KOSPIが数日で18%急落した", 20, 2, true), ["KOSPIが数日で18%急落", "した"]);
+  assert.deepStrictEqual(wrapText("「借金」の罠", 6, 3, true), ["「借", "金」の", "罠"]);
+  assert.throws(() => wrapText("借金で株を買う人が、なぜこんなに多いのか。", 20, 1, true), /shorten it/);
+  // Korean keeps spaces between words, so it stays word-wrapped, but width counts double.
+  assert.deepStrictEqual(wrapText("한국 증시가 며칠 만에 18% 폭락", 20, 2), ["한국 증시가 며칠", "만에 18% 폭락"]);
+});
+
+test("CJK videos get lang + a matching font; other languages are untouched", () => {
+  const tl = (language?: string) => ({ timingProvenance: { subtitleTiming: { language } } });
+  assert.strictEqual(timelineLanguage(tl("JA")), "ja");
+  assert.strictEqual(timelineLanguage({}), undefined);
+  assert.strictEqual(htmlLang("ja"), "ja");
+  assert.strictEqual(htmlLang("zh"), "zh-CN");
+  assert.strictEqual(htmlLang("en"), "en");
+  assert.strictEqual(htmlLang(undefined), undefined);
+  assert.match(scriptFontCss("ja")!, /\[lang\|="ja"\].*'Segoe UI', 'Yu Gothic UI'.*!important/);
+  assert.match(scriptFontCss("zh-CN")!, /Microsoft YaHei UI/);
+  assert.strictEqual(scriptFontCss("en"), undefined);
+  assert.strictEqual(scriptFontCss("vi"), undefined);
+  assert.match(shortsFontFile("ja"), /YuGothB\.ttc$/);
+  assert.match(shortsFontFile("ko"), /malgunbd\.ttf$/);
+  assert.strictEqual(shortsFontFile("en"), DEFAULT_SHORTS_FONT);
+  assert.ok(wrapsPerCharacter("ja") && wrapsPerCharacter("zh") && !wrapsPerCharacter("ko") && !wrapsPerCharacter("en"));
+});
+
+test("compiled timeline keeps the spoken language so the renderer can pick CJK fonts", () => {
+  const raw = JSON.parse(fs.readFileSync("projects/video-015-en-korea-leverage-full-v2/timeline.json", "utf8"));
+  assert.strictEqual(loadTimeline(raw).timeline.language, "en");
+  raw.timingProvenance.subtitleTiming.language = "ja";
+  const ja = loadTimeline(raw).timeline;
+  assert.strictEqual(ja.language, "ja");
+  assert.strictEqual(htmlLang(timelineLanguage(ja)), "ja");
+  assert.ok(scriptFontCss(timelineLanguage(ja)));
 });
 
 async function runTests(): Promise<void> {

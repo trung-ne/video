@@ -18,6 +18,7 @@ import {
   TimelineSceneLike,
   wrapText,
 } from "../src/engine/shortsPlan";
+import { shortsFontFile, timelineLanguage, wrapsPerCharacter } from "../src/engine/scriptFonts";
 
 const ROOT = path.resolve(__dirname, "..");
 const ffmpegPath = require("@ffmpeg-installer/ffmpeg").path as string;
@@ -32,7 +33,6 @@ const HOOK_LINE = 112;
 const CTA_SIZE = 62;
 const CTA_LINE = 76;
 const CTA_SECONDS = 4;
-const FONT = "C:/Windows/Fonts/segoeuib.ttf";
 const DEFAULT_CTA = "Full video on the channel";
 
 function arg(name: string): string | undefined {
@@ -61,14 +61,14 @@ function probeDuration(file: string): number {
 }
 
 function drawLines(
-  lines: string[], workDir: string, tag: string, size: number, lineHeight: number,
+  lines: string[], workDir: string, tag: string, font: string, size: number, lineHeight: number,
   top: number, color: string, enable?: string,
 ): string[] {
   return lines.map((line, i) => {
     const file = path.join(workDir, `${tag}-${i}.txt`);
     fs.writeFileSync(file, line, "utf8");
     const opts = [
-      `fontfile='${filterPath(FONT)}'`,
+      `fontfile='${filterPath(font)}'`,
       `textfile='${filterPath(file)}'`,
       // Hooks carry "18%"-style text; % would otherwise start an expansion.
       "expansion=none",
@@ -84,7 +84,7 @@ function drawLines(
   });
 }
 
-function buildFilter(plan: ShortPlan, workDir: string): string {
+function buildFilter(plan: ShortPlan, workDir: string, lang?: string): string {
   const parts: string[] = [];
   const n = plan.segments.length;
   plan.segments.forEach((seg, i) => {
@@ -106,24 +106,28 @@ function buildFilter(plan: ShortPlan, workDir: string): string {
   );
   parts.push(`[fgsrc]scale=${W}:${FG_H}[fg]`);
 
-  const hookLines = wrapText(plan.hook, 20, 2);
+  // Hook/CTA font must cover the video's script (Segoe has no CJK glyphs).
+  const font = shortsFontFile(lang);
+  if (!fs.existsSync(font)) throw new Error(`Font ${font} for language "${lang}" not found on this machine.`);
+  const perChar = wrapsPerCharacter(lang);
+  const hookLines = wrapText(plan.hook, 20, 2, perChar);
   const hookTop = FG_Y - 56 - hookLines.length * HOOK_LINE;
-  const ctaLines = wrapText(plan.cta, 26, 2);
+  const ctaLines = wrapText(plan.cta, 26, 2, perChar);
   const ctaTop = FG_Y + FG_H + 64;
   const ctaStart = Math.max(0, plan.totalSeconds - CTA_SECONDS).toFixed(2);
   const text = [
-    ...drawLines(hookLines, workDir, "hook", HOOK_SIZE, HOOK_LINE, hookTop, "white"),
-    ...drawLines(ctaLines, workDir, "cta", CTA_SIZE, CTA_LINE, ctaTop, "0xFFD84D", `gte(t\\,${ctaStart})`),
+    ...drawLines(hookLines, workDir, "hook", font, HOOK_SIZE, HOOK_LINE, hookTop, "white"),
+    ...drawLines(ctaLines, workDir, "cta", font, CTA_SIZE, CTA_LINE, ctaTop, "0xFFD84D", `gte(t\\,${ctaStart})`),
   ];
   parts.push(`[bg][fg]overlay=0:${FG_Y},${text.join(",")}[outv]`);
   return parts.join(";\n");
 }
 
-function renderShort(plan: ShortPlan, video: string, outDir: string): string {
+function renderShort(plan: ShortPlan, video: string, outDir: string, lang?: string): string {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), `short-${plan.id}-`));
   try {
     const filterFile = path.join(workDir, "filter.txt");
-    fs.writeFileSync(filterFile, buildFilter(plan, workDir), "utf8");
+    fs.writeFileSync(filterFile, buildFilter(plan, workDir, lang), "utf8");
     const outFile = path.join(outDir, `${plan.id}.mp4`);
     const args = ["-y", "-hide_banner", "-loglevel", "error"];
     for (const seg of plan.segments) {
@@ -209,6 +213,7 @@ function main() {
     if (missing.length) throw new Error(`Unknown short id(s): ${missing.join(", ")}`);
   }
 
+  const lang = timelineLanguage(timeline);
   const outDir = path.join(ROOT, "output", project, "shorts");
   fs.mkdirSync(outDir, { recursive: true });
   for (const plan of plans) {
@@ -216,7 +221,7 @@ function main() {
     const ranges = plan.segments.map((s) => `${s.fromScene}…${s.toScene}`).join(" + ");
     process.stdout.write(`▶ ${plan.id} (${plan.totalSeconds.toFixed(1)}s: ${ranges}) … `);
     const t0 = Date.now();
-    const file = renderShort(plan, video, outDir);
+    const file = renderShort(plan, video, outDir, lang);
     const got = probeDuration(file);
     console.log(`✓ ${path.relative(ROOT, file)} ${got.toFixed(1)}s in ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   }

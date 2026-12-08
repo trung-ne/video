@@ -120,21 +120,65 @@ export function planShorts(
   });
 }
 
+/** Full-width CJK characters (kana, Han, Hangul, full-width forms). */
+const WIDE = /[ᄀ-ᇿ⺀-鿿가-힯豈-﫿＀-￯]/;
+/** Must not start a line (closing punctuation, small kana, prolonged sound mark). */
+const NO_START = /^[、。，．！？：；」』）〕】〉》ー…‥・ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ%％,.!?:;)\]]$/;
+/** Must not end a line (opening brackets). */
+const NO_END = /^[「『（〔【〈《(\[]$/;
+
+/** Width in Latin-character units: a CJK glyph is about two Segoe characters wide. */
+export function textUnits(s: string): number {
+  let n = 0;
+  for (const ch of s) n += WIDE.test(ch) ? 2 : 1;
+  return n;
+}
+
+interface Token { text: string; space: boolean }
+
+function tokenize(text: string, perCharacter: boolean): Token[] {
+  const tokens: Token[] = [];
+  text.trim().split(/\s+/).filter(Boolean).forEach((word, wi) => {
+    if (!perCharacter) { tokens.push({ text: word, space: wi > 0 }); return; }
+    let run = "";
+    let first = true;
+    const flush = () => { if (run) { tokens.push({ text: run, space: first && wi > 0 }); first = false; run = ""; } };
+    for (const ch of word) {
+      if (WIDE.test(ch) || NO_START.test(ch) || NO_END.test(ch)) {
+        flush();
+        tokens.push({ text: ch, space: first && wi > 0 });
+        first = false;
+      } else run += ch;
+    }
+    flush();
+  });
+  // Line-breaking rules (kinsoku): glue no-start tokens to the previous one,
+  // no-end tokens to the next one.
+  const glued: Token[] = [];
+  for (const t of tokens) {
+    const prev = glued[glued.length - 1];
+    if (prev && !t.space && (NO_START.test(t.text) || NO_END.test(prev.text.slice(-1)))) prev.text += t.text;
+    else glued.push({ ...t });
+  }
+  return glued;
+}
+
 /**
- * Greedy word wrap for the hook/CTA. drawtext cannot wrap, so lines are
- * pre-split; `maxChars` is a width budget tuned for bold Segoe UI.
+ * Greedy wrap for the hook/CTA. drawtext cannot wrap, so lines are pre-split;
+ * `maxChars` is a width budget in bold-Segoe characters (CJK glyphs count 2).
+ * `perCharacter` (ja/zh, written without spaces) allows a break between any
+ * two characters, honouring basic kinsoku rules.
  */
-export function wrapText(text: string, maxChars: number, maxLines: number): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
+export function wrapText(text: string, maxChars: number, maxLines: number, perCharacter = false): string[] {
   const lines: string[] = [];
   let line = "";
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (next.length <= maxChars || !line) {
+  for (const tok of tokenize(text, perCharacter)) {
+    const next = line ? `${line}${tok.space ? " " : ""}${tok.text}` : tok.text;
+    if (textUnits(next) <= maxChars || !line) {
       line = next;
     } else {
       lines.push(line);
-      line = word;
+      line = tok.text;
     }
   }
   if (line) lines.push(line);
