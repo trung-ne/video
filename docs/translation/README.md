@@ -25,8 +25,10 @@ mang tính giáo dục, không phải lời khuyên đầu tư.
 4. **Bản địa hoá có kiểm soát.** Giải thích thêm khi khán giả đích không có bối cảnh (ví dụ
    người Hàn không cần giải thích jeonse, người Anh/Nhật cần). Bỏ chi tiết chỉ người Việt
    hiểu. Ghi mọi thay đổi kiểu này vào `translation-notes.<lang>.md`.
-5. **Không bịa.** Không thêm số liệu, trích dẫn hay sự kiện mà bản gốc không có. Thấy số gốc
-   nghi sai → giữ nguyên, ghi vào notes để người dùng kiểm tra.
+5. **Không bịa, tự kiểm chứng.** Không thêm số liệu, trích dẫn hay sự kiện mà bản gốc không
+   có. Thấy số gốc nghi sai hoặc méo do ASR → tự tra nguồn (WebSearch) trước, xử lý theo bước
+   "Tự kiểm chứng" của [/translate-script](../../.claude/commands/translate-script.md); chỉ
+   hỏi người dùng những gì tra rồi vẫn chưa chắc.
 
 ## Quy đổi số lớn (chỗ sai nhiều nhất)
 

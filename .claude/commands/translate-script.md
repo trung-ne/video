@@ -34,15 +34,31 @@ Nguồn là project id → đọc `projects/<id>/script.txt` (không có thì `t
    không dịch từng câu. Đây đã là bản biên tập xong (dạng `script.txt`): mỗi dòng một đoạn
    1–3 câu, dòng đầu là con số sốc nhất, không chào hỏi, câu giới thiệu mèo đúng chỗ. Số dòng
    có thể khác bản Việt nhưng **không thêm, bớt hay đổi sự thật**.
-4. **Tự soát** theo checklist trong README + cuối style guide: đọc thầm từng dòng ở tốc độ
+4. **Tự kiểm chứng điểm nghi ngờ — không đẩy sang người dùng khi tự tra được.** Với mỗi
+   con số/sự kiện nghi ngờ (ASR méo như "7,2.000 tỷ đô", số liệu không ghi thời điểm, số
+   lệch với hiểu biết chung, tên riêng không chắc) → dùng WebSearch (`standard`; kết quả
+   mỏng hoặc cũ thì `extended`) tìm nguồn gốc: tổ chức công bố, năm/quý của số liệu, con số
+   chính xác. Gửi nhiều truy vấn cùng lượt. Xử lý theo kết quả:
+   - **Nguồn xác nhận cách hiểu** → giữ, ghi nguồn + thời điểm vào notes; nếu câu đọc chưa
+     có mốc thời gian mà số dễ lỗi thời thì thêm mốc ("by 2025", "according to the IIF").
+   - **Nguồn cho thấy ASR méo** (ý người nói rõ ràng là số đó) → sửa theo nguồn, ghi rõ
+     "ASR → sửa thành …" kèm link.
+   - **Nguồn mâu thuẫn với khẳng định của người nói** → không âm thầm đổi sự thật: viết
+     thận trọng ("by some estimates", "roughly"), ghi cả hai con số + link vào notes, và nêu
+     trong báo cáo cuối cho người dùng quyết định.
+   - **Không tìm được nguồn** → viết thận trọng, giữ trong mục "Cần người dùng xác nhận".
+   Chỉ gọi là "cần xác nhận" những gì đã tra mà vẫn chưa chắc. Không đưa thông tin trong
+   query ngoài chính sự kiện cần tra.
+5. **Tự soát** theo checklist trong README + cuối style guide: đọc thầm từng dòng ở tốc độ
    nói; câu phải đọc hai lần mới hiểu thì viết lại; số TTS có thể đọc sai thì đổi cách ghi.
-5. **Ghi file** cạnh file nguồn (không ghi đè nguồn):
+6. **Ghi file** cạnh file nguồn (không ghi đè nguồn):
    - `<tên nguồn>.<lang>.txt` — kịch bản đích, UTF-8, chỉ có lời đọc (không tiêu đề, không
      ghi chú, không đánh số dòng) vì `/new-video` chép nguyên văn làm `transcript.txt` +
      `script.txt`.
    - `<tên nguồn>.<lang>.notes.md` — bảng thuật ngữ, bảng quy đổi số (kèm tỷ giá nếu đổi
-     tiền), chỗ đã bản địa hoá và vì sao, dòng gộp/tách so với bản Việt, điểm nghi ngờ cần
-     người dùng kiểm tra, và **gợi ý chữ trên hình** cho các con số/khái niệm chính (theo mục
+     tiền), chỗ đã bản địa hoá và vì sao, dòng gộp/tách so với bản Việt, mục **Kiểm chứng**
+     (mỗi điểm: nghi ngờ gì → tra được gì → link nguồn + thời điểm → đã xử lý ra sao), mục
+     "Cần người dùng xác nhận" chỉ gồm điểm tra rồi vẫn chưa chắc, và **gợi ý chữ trên hình** cho các con số/khái niệm chính (theo mục
      "Chữ trên hình" của style guide) để lúc viết storyboard dùng lại.
 
 ## Điều kiện hoàn thành
