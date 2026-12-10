@@ -40,15 +40,18 @@ Font chọn theo ngôn ngữ đọc (`--lang` → alignment → `timeline.langua
 2. **Tạo project:** `projects/<số mới>-<lang>-<slug>/`. Số mới = số lớn nhất trong
    `projects/` + 1. Chép `transcript.txt` gốc (để truy nguồn) — **không** chép file sinh ra
    (`storyboard.json`, `timeline.json`, audio, `words.json`…).
-3. **Dịch `script.txt`:** viết lại tự nhiên như người bản xứ kể chuyện, không dịch máy.
-   Giữ số liệu đúng sự thật; bản địa hoá đơn vị/ví dụ khi cần (VNĐ → USD kèm quy đổi, tên
-   gọi quen thuộc với khán giả đích). Giữ cold open mạnh, mỗi dòng một đoạn. Số viết theo
-   cách TTS ngôn ngữ đó đọc đúng.
+3. **Dịch `script.txt`** theo cùng luật với [/translate-script](translate-script.md) — bắt buộc đọc
+   [docs/translation/README.md](../../docs/translation/README.md) + style guide ngôn ngữ đích
+   (`docs/translation/<lang>.md`; en/ko/ja đã có, ngôn ngữ khác thì hỏi người dùng). Viết lại
+   tự nhiên như người bản xứ kể chuyện, không dịch máy; đối chiếu mọi con số theo bảng quy
+   đổi đơn vị; số viết theo cách TTS ngôn ngữ đó đọc đúng. Ghi kèm
+   `projects/<id mới>/translation-notes.<lang>.md` (thuật ngữ, quy đổi, chỗ bản địa hoá).
 4. **Chép rồi sửa `storyboard-data.ts` từng scene** (luật 5: không regex/codemod hàng
    loạt). Với mỗi scene:
    - `marker` và `text` của beat → chuỗi con **nguyên văn** của script mới, đúng thứ tự.
-   - Dịch chữ trên hình (`stat`, `caption`, `items`, `label`, `askerText`, `q`/`a`…), giữ
-     1–3 từ; ngôn ngữ dài chữ (en/de) thì rút gọn thay vì để tràn.
+   - Dịch chữ trên hình (`stat`, `caption`, `items`, `label`, `askerText`, `q`/`a`…) theo
+     mục "Chữ trên hình" của style guide (giới hạn ký tự riêng từng ngôn ngữ); vượt thì rút
+     gọn thay vì để tràn.
    - Câu dịch đổi nhịp (gộp/tách câu) → gộp/tách scene, sửa số beat `advance` cho khớp.
    - Giữ grammar/asset/stage/pose khi vẫn hợp; đổi khi câu dịch nói khác đi.
    - Ghi chú đầu file: dịch từ project nào, ngôn ngữ, giọng.
