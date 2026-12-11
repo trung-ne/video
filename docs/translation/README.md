@@ -3,8 +3,7 @@
 Luồng chính: kịch bản tiếng Việt → [/translate-script](../../.claude/commands/translate-script.md)
 → [/new-video](../../.claude/commands/new-video.md) với file đã dịch. Cũng dùng ở bước 3–4
 của [/translate-video](../../.claude/commands/translate-video.md) (dịch một video đã dựng). Style guide riêng:
-[en.md](en.md) · [ko.md](ko.md) · [ja.md](ja.md) · [de.md](de.md). Không ghi ngôn ngữ,
-/translate-script làm cả 4.
+[en.md](en.md) · [ko.md](ko.md) · [ja.md](ja.md) · [de.md](de.md).
 
 ## Giọng kênh
 
@@ -28,9 +27,8 @@ mang tính giáo dục, không phải lời khuyên đầu tư.
    hiểu. Câu lấy Việt Nam làm điểm quy chiếu của người xem ("người Việt mình", "ở nước ta",
    lương/lãi suất/giá nhà ở Việt Nam) → đổi sang số liệu đã tra nguồn của nước đích (ko → Hàn,
    ja → Nhật, de → Đức) hoặc góc toàn cầu (en); Việt Nam là chủ đề câu chuyện thì giữ. Quy
-   trình: bước "Bản địa hoá thông tin Việt Nam" của
-   [/translate-script](../../.claude/commands/translate-script.md). Ghi mọi thay đổi kiểu
-   này vào notes.
+   trình: mục [Bản địa hoá thông tin Việt Nam](#bản-địa-hoá-thông-tin-việt-nam). Ghi mọi
+   thay đổi kiểu này vào notes.
 5. **Không bịa, tự kiểm chứng.** Không thêm số liệu, trích dẫn hay sự kiện mà bản gốc không
    có. Thấy số gốc nghi sai hoặc méo do ASR → tự tra nguồn (WebSearch) trước, xử lý theo bước
    "Tự kiểm chứng" của [/translate-script](../../.claude/commands/translate-script.md); chỉ
@@ -60,6 +58,59 @@ mang tính giáo dục, không phải lời khuyên đầu tư.
   với khán giả đích thay vì quy đổi lẻ.
 - Phần trăm, năm, tỷ số giữ nguyên giá trị; chỉ đổi cách ghi theo style guide.
 
+## Bản địa hoá thông tin Việt Nam
+
+Dùng chung cho [/translate-script](../../.claude/commands/translate-script.md) và
+[/translate-video](../../.claude/commands/translate-video.md). Khán giả đích không sống ở Việt
+Nam: câu nào lấy Việt Nam làm *điểm quy chiếu của người xem* phải đổi sang nước của ngôn ngữ
+đích hoặc sang góc toàn cầu — tự tra, tự sửa, không hỏi người dùng khi tra được.
+
+**1. Liệt kê.** Rà toàn bài mọi chỗ nhắc tới Việt Nam: người Việt, "ở mình", "nước ta",
+"chúng ta", VNĐ, lương/giá nhà/lãi suất/giá vàng ở Việt Nam, VN-Index, thói quen gửi tiết
+kiệm/mua vàng/chơi hụi, Tết, ngân hàng hay công ty Việt…
+
+**2. Phân loại và xử lý:**
+
+| Loại | Ví dụ | Xử lý |
+|---|---|---|
+| **Quy chiếu người xem** | "người Việt mình cũng hay vay mua nhà", "so với lãi suất tiết kiệm ở Việt Nam" | Thay bằng số liệu/hiện tượng tương đương của **thị trường đích**, đã tra nguồn |
+| **Việt Nam là một ví dụ** trong danh sách nước | "Hàn, Nhật, cả Việt Nam" | Thay bằng nước đích nếu hợp ý; không thì bỏ Việt Nam |
+| **Việt Nam là chủ đề** của câu chuyện | video về chứng khoán Việt Nam | **Giữ**, thêm bối cảnh người nước ngoài cần |
+| Số tiền minh hoạ bằng VNĐ | "giả sử bạn có 100 triệu" | Số tròn tự nhiên bằng tiền đích (mục Quy đổi số), không quy đổi lẻ |
+
+**3. Thị trường đích** (pm `config/languages.json` → `markets`):
+
+| lang | Đổi "Việt Nam" thành | Tiền |
+|---|---|---|
+| en | Góc **toàn cầu** trước (thế giới, trung bình OECD, "in most countries"); cần một nước cụ thể thì **Mỹ** | USD |
+| ko | **Hàn Quốc** | 원 |
+| ja | **Nhật Bản** | 円 |
+| de | **Đức** (nhắc Áo/Thuỵ Sĩ nếu khác biệt lớn) | Euro |
+| khác | Nước có thị trường đầu tiên trong `markets` của ngôn ngữ đó | tiền nước đó |
+
+**4. Luật:**
+- **Trùng chủ đề:** câu chuyện nói về chính nước đích (video về Hàn → bản ko) thì "so với
+  Việt Nam" mất nghĩa → đổi sang góc toàn cầu/trung bình OECD, hoặc bỏ nếu chỉ là câu phụ.
+  Không so Hàn với Hàn.
+- **Tra nguồn cho từng thay thế** bằng WebSearch (`standard`, mỏng thì `extended`), gửi nhiều
+  truy vấn cùng lượt, chỉ chứa sự kiện cần tra (vd "household debt to GDP South Korea 2025",
+  "Germany homeownership rate"). Ưu tiên nguồn chính thức (ngân hàng trung ương, cơ quan thống
+  kê, OECD, IMF, World Bank), số mới nhất, có mốc thời gian.
+- **Giữ vai trò của câu, không đổi luận điểm.** Số thay thế phải làm đúng việc câu gốc làm. Sự
+  thật ở nước đích ngược với Việt Nam (lãi suất Nhật gần 0) → viết đúng sự thật nước đích,
+  miễn mạch lập luận vẫn đứng; làm gãy luận điểm → dùng góc toàn cầu, hoặc bỏ câu.
+- **Không tìm được số tin cậy → không bịa:** viết khái quát không số ("in many countries,
+  including Germany…") hoặc bỏ câu; ghi lý do.
+- Đây là **ngoại lệ duy nhất** cho luật "không thêm, bớt hay đổi sự thật" — mọi thay thế khác
+  vẫn cấm.
+
+**5. Soát sót** trên bản đích: tìm "Vietnam / 베트남 / ベトナム", "VND / dong / 동 / ドン",
+và đại từ dịch sát "here in our country / 우리나라 / 我が国 / bei uns". Mỗi chỗ còn lại phải
+thuộc loại "Việt Nam là chủ đề", hoặc nói về chính nước đích; không thì sửa.
+
+**6. Ghi notes** mục **Bản địa hoá Việt Nam**, mỗi chỗ một dòng: câu Việt gốc → loại → câu
+đích → nguồn + thời điểm (hoặc lý do bỏ/khái quát).
+
 ## Viết sao cho marker khớp được
 
 - `marker` và `text` của beat phải là **chuỗi con nguyên văn** của script mới. Viết script
@@ -78,6 +129,7 @@ thu nhỏ chữ. Dấu `·` ngăn hai cụm dùng được cho mọi ngôn ngữ
 
 - [ ] Mọi con số đối chiếu lại với bản gốc theo bảng quy đổi trên.
 - [ ] Không còn chữ ngôn ngữ gốc (trừ tên riêng giữ có chủ đích).
+- [ ] Không còn quy chiếu Việt Nam chưa xử lý; mọi số thay thế đều có nguồn.
 - [ ] Dòng đầu là hook, không chào hỏi; câu giới thiệu mèo đúng chỗ; kết khép vòng.
 - [ ] Không câu nào phải đọc hai lần mới hiểu.
 - [ ] Không câu nào chỉ nhắc lại câu trước; thời lượng ước tính không dài hơn video gốc.
