@@ -12,6 +12,7 @@
 import { Scene, SceneEntity, SceneText, SceneSpeechBubble, ScenePaperCard, SceneFrameBox, SceneConceptCard, LayoutPreset } from "../types/scene";
 import { SceneBrief, Storyboard, Shot, Emotion } from "../types/storyboard";
 import { STAGE_ANCHORS } from "./stageAnchors";
+import { fitTextToBox } from "./textLayout";
 
 // Emotion → cat pose. The storyboard authors an emotion per scene; without
 // this the compiler ignored it and every narrator cat used the same hardcoded
@@ -144,6 +145,9 @@ function grammarCompare(b: SceneBrief, ctx: GrammarContext): GrammarResult {
 }
 
 // ── STAT_REVEAL ─────────────────────────────────────────────
+export const STAT_FONT_SIZE = 210;
+const STAT_MIN_FONT_SIZE = 120;
+export const STAT_MAX_WIDTH = 540;
 // One shock number lands big centre; a cat reacts. Beat-emphasis (added by
 // compiler) pulses the STAT on the number's word.
 function grammarStatReveal(b: SceneBrief, ctx: GrammarContext): GrammarResult {
@@ -153,9 +157,14 @@ function grammarStatReveal(b: SceneBrief, ctx: GrammarContext): GrammarResult {
   const cat = castSrc(ctx, b.slots?.who, emotionPose(b.emotion));
   const texts: GrammarResult["texts"] = [];
   if (stat) {
+    // The number sits between the measure card (right edge ~x 0.35) and the
+    // cat (left edge ~x 0.70). At 210px a stat of six or more glyphs ("550,000",
+    // "143 yrs", "Apr 18") ran into the anchor icon and the cat's head, so the
+    // size shrinks to fit that gap instead of overlapping.
+    const statFontSize = fitTextToBox(stat, STAT_FONT_SIZE, STAT_MIN_FONT_SIZE, STAT_MAX_WIDTH, 400, 1).fontSize;
     texts.push({
       id: `${b.id}-stat`, content: stat, style: "STAT",
-      position: { x: 0.53, y: 0.45 }, fontSize: 210, delay: 10,
+      position: { x: 0.515, y: 0.45 }, fontSize: statFontSize, delay: 10,
       color: dramatic ? "#F04444" : "#B3262E", hold: "scene-end",
     });
   }

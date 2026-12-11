@@ -48,7 +48,7 @@ import {
   expectedVisualSampleSchedule,
   normalizeVisualAuditOffsets,
 } from "../src/engine/visualAuditIntegrity";
-import { VISUAL_GRAMMARS } from "../src/engine/visualGrammars";
+import { VISUAL_GRAMMARS, STAT_MAX_WIDTH } from "../src/engine/visualGrammars";
 import { compileScenes } from "../src/engine/sceneCompiler";
 import { injectLiveliness } from "../src/engine/liveliness";
 import { resolveAuthoredAssets } from "../src/engine/authoredAssets";
@@ -2773,6 +2773,21 @@ test("occupancy pilot grammars emit semantic frame-filling components", () => {
   }, ctx);
   assert.ok((stat.texts[0].fontSize ?? 0) >= 200);
   assert.strictEqual(stat.cards?.[0].iconSrc, "finance/chart_down");
+});
+
+test("STAT_REVEAL shrinks long stats to fit between the measure card and the cat", () => {
+  const ctx = { cast: {}, index: 0, strict: true };
+  const make = (stat: string) => VISUAL_GRAMMARS.STAT_REVEAL({
+    id: "stat", narration: "n", purpose: "p", emotion: "surprise",
+    viewerFocus: stat, visualGrammar: "STAT_REVEAL",
+    slots: { stat, anchor: "people/company", who: "characters/cat_surprised" },
+  } as any, ctx);
+  assert.strictEqual(make("-18%").texts[0].fontSize, 210);
+  for (const stat of ["550,000", "143 yrs", "126,000", "Apr 18"]) {
+    const size = make(stat).texts[0].fontSize ?? 0;
+    assert.ok(size < 210, `${stat} should shrink, got ${size}`);
+    assert.ok(fitTextToBox(stat, size, size, STAT_MAX_WIDTH, 400, 1).fits, `${stat} still overflows at ${size}px`);
+  }
 });
 
 test("STAT is light by default, dark only when authored, with separated measure card", () => {
