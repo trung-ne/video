@@ -43,7 +43,9 @@ cho project không khai lean.
    `npm run contact-sheet -- --project <id> --scene scene-007,scene-012`.
 6. **Render một lần:** `npm run render -- --project <id>` → `output/<id>/video.mp4`.
    Schema, timing/provenance, va chạm không gian, encoding, audio vẫn chặn; điểm
-   đạo diễn và pixel audit chỉ in ra để tham khảo.
+   đạo diễn và pixel audit chỉ in ra để tham khảo. Render tự trộn tiếng whoosh ở mỗi lần
+   cắt cảnh và pop ở mỗi beat ([sfxCues.ts](src/audio/sfxCues.ts) → [mix-sfx.py](scripts/mix-sfx.py),
+   tổng hợp bằng code, không cần file âm thanh) trước bước master loudness.
 
 Runbook chi tiết: [docs/runbooks/lean-pipeline.md](docs/runbooks/lean-pipeline.md).
 

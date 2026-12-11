@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import * as fs from "fs";
 import * as path from "path";
 import referenceQuality from "../../config/reference-quality.json";
+import type { SfxCue } from "./sfxCues";
 
 export interface AudioAudit {
   input: string;
@@ -52,11 +53,52 @@ export function resolvePublicAudio(audio: string): string {
   return path.join(process.cwd(), "public", audio.replace(/\//g, path.sep));
 }
 
-export function prepareTimelineAudio(audio: string): { publicPath: string; audit: AudioAudit; mastered: boolean } {
-  const source = resolvePublicAudio(audio);
-  if (!fs.existsSync(source)) throw new Error(`Timeline audio not found: ${source}`);
+function toPublicPath(file: string): string {
+  return path.relative(path.join(process.cwd(), "public"), file).replace(/\\/g, "/");
+}
+
+/**
+ * Mix whoosh/pop cues under the narration (scripts/mix-sfx.py) into
+ * `<name>.sfx.wav`. Cached on the voice bytes + cue list + mixer source, so an
+ * unchanged timeline re-renders without re-mixing. Length equals the voice.
+ */
+function mixSfx(source: string, cues: SfxCue[], fps: number): string {
+  const parsed = path.parse(source);
+  const mixedPath = path.join(parsed.dir, `${parsed.name}.sfx.wav`);
+  const cachePath = `${mixedPath}.json`;
+  const script = path.join(process.cwd(), "scripts", "mix-sfx.py");
+  const key = createHash("sha256")
+    .update(checksum(source)).update(JSON.stringify({ fps, cues })).update(checksum(script))
+    .digest("hex");
+  if (fs.existsSync(mixedPath) && fs.existsSync(cachePath)) {
+    const cached = JSON.parse(fs.readFileSync(cachePath, "utf8"));
+    if (cached.key === key) return mixedPath;
+  }
+  const cuesPath = `${mixedPath}.cues.json`;
+  fs.writeFileSync(cuesPath, JSON.stringify(cues), "utf8");
+  try {
+    const result = spawnSync("python", [
+      script, "--voice", source, "--cues", cuesPath, "--output", mixedPath,
+      "--ffmpeg", ffmpegPath(), "--fps", String(fps),
+    ], { encoding: "utf8", stdio: "inherit" });
+    if (result.status !== 0) throw new Error(`Sound-effect mix failed for ${source}`);
+  } finally {
+    fs.rmSync(cuesPath, { force: true });
+  }
+  fs.writeFileSync(cachePath, `${JSON.stringify({ key, cues: cues.length }, null, 2)}\n`, "utf8");
+  return mixedPath;
+}
+
+export function prepareTimelineAudio(
+  audio: string,
+  opts: { sfxCues?: SfxCue[]; fps?: number } = {},
+): { publicPath: string; audit: AudioAudit; mastered: boolean } {
+  const voice = resolvePublicAudio(audio);
+  if (!fs.existsSync(voice)) throw new Error(`Timeline audio not found: ${voice}`);
+  const withSfx = !!opts.sfxCues?.length;
+  const source = withSfx ? mixSfx(voice, opts.sfxCues!, opts.fps ?? 30) : voice;
   const initial = measureAudio(source);
-  if (initial.passed) return { publicPath: audio, audit: initial, mastered: false };
+  if (initial.passed) return { publicPath: withSfx ? toPublicPath(source) : audio, audit: initial, mastered: false };
 
   const parsed = path.parse(source);
   const masteredPath = path.join(parsed.dir, `${parsed.name}.mastered.wav`);
@@ -68,7 +110,7 @@ export function prepareTimelineAudio(audio: string): { publicPath: string; audit
       const audit = measureAudio(masteredPath);
       if (audit.passed) {
         return {
-          publicPath: path.relative(path.join(process.cwd(), "public"), masteredPath).replace(/\\/g, "/"),
+          publicPath: toPublicPath(masteredPath),
           audit,
           mastered: true,
         };
@@ -87,7 +129,7 @@ export function prepareTimelineAudio(audio: string): { publicPath: string; audit
   if (!audit.passed) throw new Error(`Mastered audio is still outside the publish profile: ${JSON.stringify(audit)}`);
   fs.writeFileSync(cachePath, `${JSON.stringify({ sourceHash, audit }, null, 2)}\n`, "utf8");
   return {
-    publicPath: path.relative(path.join(process.cwd(), "public"), masteredPath).replace(/\\/g, "/"),
+    publicPath: toPublicPath(masteredPath),
     audit,
     mastered: true,
   };

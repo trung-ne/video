@@ -29,6 +29,7 @@ import { runScopedQualityCheck, printQualityReport } from "../src/ai/qualityChec
 import { applyLeanProfile, leanPasses, qualityProfileOf } from "../src/ai/leanProfile";
 import { QualityScope, orderedSceneIdsForScope, parseQualityScope } from "../src/types/chunk";
 import { prepareTimelineAudio, writeAudioAudit, resolvePublicAudio, sha256File } from "../src/audio/prepareAudio";
+import { planSfxCues } from "../src/audio/sfxCues";
 import { adjacentArtifactInputs, verifyArtifactInputs } from "../src/engine/artifactIntegrity";
 import { acquireRenderLock } from "../src/engine/renderLock";
 import { promoteArtifacts, pruneRunHistory } from "../src/engine/promoteArtifacts";
@@ -83,6 +84,7 @@ const BOOLEAN_FLAGS = new Set([
   "--skip-validate",
   "--skip-quality",
   "--skip-audio-prepare",
+  "--no-sfx",
   "--skip-visual-audit",
   "--skip-audio-audit",
   "--allow-unprovenanced-timing",
@@ -244,6 +246,7 @@ const diagnosticFlags = [
   "--skip-validate",
   "--skip-quality",
   "--skip-audio-prepare",
+  "--no-sfx",
   "--skip-visual-audit",
   "--skip-audio-audit",
   "--allow-unprovenanced-timing",
@@ -678,9 +681,14 @@ const runId = `run-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 const renderLock = acquireRenderLock(finalDir, runId);
 
 if (raw.audio && !isProxy && !hasFlag("--skip-audio-prepare")) {
-  preparedAudio = prepareTimelineAudio(raw.audio);
+  // Whoosh on every scene cut, pop on every authored in-scene change (--no-sfx to omit).
+  const sfxCues = hasFlag("--no-sfx") ? [] : planSfxCues(raw);
+  preparedAudio = prepareTimelineAudio(raw.audio, { sfxCues, fps: raw.fps ?? 30 });
   raw.audio = preparedAudio.publicPath;
-  console.log(`Audio prepared: ${preparedAudio.audit.integratedLufs} LUFS${preparedAudio.mastered ? " (mastered)" : ""}`);
+  console.log(
+    `Audio prepared: ${preparedAudio.audit.integratedLufs} LUFS${preparedAudio.mastered ? " (mastered)" : ""}` +
+    (sfxCues.length ? `, ${sfxCues.length} sound-effect cues` : ", no sound effects"),
+  );
 
   // Mastering must not change length. If it ever does, every scene boundary and
   // every word timestamp silently shifts against the audio Remotion plays.
@@ -878,6 +886,8 @@ try {
     `--props=${propsTmpFile}`,
     `--public-dir=${linkedPublic}`,
     "--log=info",
+    // Browser/page setup timeout (default 30s) — long timelines exceed it on a busy machine.
+    "--timeout=120000",
     `--concurrency=${renderConcurrency}`,
     "--codec=h264",
     isProxy ? `--scale=${DEFAULT_PROXY_SCALE}` : `--video-bitrate=${referenceQuality.encoding.targetVideoBitrate}`,

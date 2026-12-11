@@ -55,6 +55,7 @@ import { resolveAuthoredAssets } from "../src/engine/authoredAssets";
 import { approvedPhotoPaths, isApprovedNoFacePhoto } from "../src/engine/photoPolicy";
 import { fitTextToBox } from "../src/engine/textLayout";
 import { planShort, planShorts, textUnits, wrapText } from "../src/engine/shortsPlan";
+import { planSfxCues } from "../src/audio/sfxCues";
 import { htmlLang, scriptFontCss, shortsFontFile, timelineLanguage, wrapsPerCharacter, DEFAULT_SHORTS_FONT } from "../src/engine/scriptFonts";
 import { loadTimeline } from "../src/engine/loadTimeline";
 import { getPaletteSaturationScale, listManifestAssetPaths, listResolvableRefs } from "../src/engine/assetPaths";
@@ -4671,6 +4672,26 @@ test("compiled timeline keeps the spoken language so the renderer can pick CJK f
   assert.strictEqual(ja.language, "ja");
   assert.strictEqual(htmlLang(timelineLanguage(ja)), "ja");
   assert.ok(scriptFontCss(timelineLanguage(ja)));
+});
+
+test("sound-effect cues: whoosh on cuts, pop on beats, none on a carried BUILD_UP, spaced apart", () => {
+  const cues = planSfxCues({
+    fps: 30,
+    scenes: [
+      { startFrame: 0, durationFrames: 300, authoredTransitionReceipts: [{ frame: 90 }] },
+      { startFrame: 300, durationFrames: 300, visualGrammar: "BUILD_UP", cards: [{ id: "scene-002-k0" }],
+        authoredTransitionReceipts: [{ frame: 5 }, { frame: 120 }] },
+      { startFrame: 600, durationFrames: 300, visualGrammar: "BUILD_UP",
+        cards: [{ id: "scene-003-c0" }, { id: "scene-003-k0" }], authoredTransitionReceipts: [{ frame: 30 }] },
+    ],
+  });
+  assert.deepStrictEqual(cues, [
+    { frame: 90, kind: "pop" },        // beat inside the first scene; no whoosh at frame 0
+    { frame: 296, kind: "whoosh" },    // cut at 300, led by 0.13 s
+    // the beat at 305 is within 0.4 s of the whoosh and collapses into it
+    { frame: 420, kind: "pop" },
+    { frame: 630, kind: "pop" },       // carried canvas: no whoosh at 600, only its reveal
+  ]);
 });
 
 async function runTests(): Promise<void> {
