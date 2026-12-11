@@ -2802,10 +2802,16 @@ test("render copies used assets and bundles inside the run dir, never in the OS 
   fs.rmSync(runDir, { recursive: true, force: true });
   // render.ts must pass that dir to createUsedAssetsPublic and render from its own bundle.
   const render = fs.readFileSync(path.join("scripts", "render.ts"), "utf8");
-  assert.match(render, /createUsedAssetsPublic\([^)]*stagingDir\)/);
-  assert.match(render, /const bundleDir = path\.join\(stagingDir, "bundle"\)/);
+  // Absolute run dir: a relative tmp path broke Remotion's ffmpeg audio pre-mix.
+  assert.match(render, /const runDir = path\.resolve\(stagingDir\)/);
+  assert.match(render, /createUsedAssetsPublic\([^)]*runDir\)/);
+  assert.match(render, /const bundleDir = path\.join\(runDir, "bundle"\)/);
   assert.match(render, /"bundle", "src\/index\.ts", `--out-dir=\$\{bundleDir\}`/);
   assert.ok(!/"render",\s*"src\/index\.ts"/.test(render), "render must not re-bundle src/index.ts into %TEMP%");
+  // Remotion's own working files (frames, audio mixing) must not live in %TEMP% either.
+  assert.match(render, /const renderTmp = path\.join\(runDir, "tmp"\)/);
+  assert.match(render, /TEMP: renderTmp, TMP: renderTmp/);
+  assert.strictEqual((render.match(/env: renderEnv/g) ?? []).length, 2, "bundle and render both get the run-local TEMP");
 });
 
 test("asset needs map refs to the production file the generator must draw", () => {

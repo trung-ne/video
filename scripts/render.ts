@@ -877,9 +877,18 @@ try {
   // Both the copy and the Remotion bundle live in the run's staging dir, not
   // %TEMP%: the CLI's own bundle (remotion-webpack-bundle-* in %TEMP%) lost
   // files mid-render to a temp sweep, and every 404 cancels the whole render.
-  const usedPublic = createUsedAssetsPublic(raw, resolveAssetSrc, typeof raw.audio === "string" ? [raw.audio] : [], stagingDir);
+  // Absolute: Remotion's ffmpeg/compositor run with their own cwd, and a
+  // relative tmp path made the audio pre-mix fail with "No such file".
+  const runDir = path.resolve(stagingDir);
+  const usedPublic = createUsedAssetsPublic(raw, resolveAssetSrc, typeof raw.audio === "string" ? [raw.audio] : [], runDir);
   const linkedPublic = usedPublic.dir;
-  const bundleDir = path.join(stagingDir, "bundle");
+  const bundleDir = path.join(runDir, "bundle");
+  // Remotion also keeps its frame/audio working files under os.tmpdir(); the
+  // third failed video-018 run lost remotion-audio-mixing/ there after every
+  // frame had rendered. Give the CLI its own TEMP inside the run dir.
+  const renderTmp = path.join(runDir, "tmp");
+  fs.mkdirSync(renderTmp, { recursive: true });
+  const renderEnv = { ...process.env, TEMP: renderTmp, TMP: renderTmp, TMPDIR: renderTmp };
   console.log(`Render public dir: ${usedPublic.fileCount} referenced files copied.`);
   const remotionArgs = [
     remotionCli,
@@ -913,6 +922,7 @@ try {
       executable: process.execPath,
       args: [remotionCli, "bundle", "src/index.ts", `--out-dir=${bundleDir}`, `--public-dir=${linkedPublic}`, "--log=info"],
       cwd: process.cwd(),
+      env: renderEnv,
       signal: pipelineAbort.signal,
       retryDllInitFailure: true,
       beforeRetry: () => fs.rmSync(bundleDir, { recursive: true, force: true }),
@@ -922,6 +932,7 @@ try {
       executable: process.execPath,
       args: remotionArgs,
       cwd: process.cwd(),
+      env: renderEnv,
       signal: pipelineAbort.signal,
       retryDllInitFailure: true,
       beforeRetry: () => fs.rmSync(stagedOut, { force: true }),
@@ -931,8 +942,16 @@ try {
     throw error;
   } finally {
     removeLinkedPublic(linkedPublic);
-    // Intermediate only (the bundle holds a second copy of the used files).
-    fs.rmSync(bundleDir, { recursive: true, force: true });
+    // Intermediates only (the bundle holds a second copy of the used files).
+    // Chrome may still hold its profile in renderTmp for a moment after exit
+    // (EBUSY on Windows): retry, then leave it rather than fail a good render.
+    for (const dir of [bundleDir, renderTmp]) {
+      try {
+        fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+      } catch (error: any) {
+        console.warn(`⚠️  Could not remove ${dir} (${error.code ?? error.message}); delete it later.`);
+      }
+    }
   }
 
   console.log(`\nEncoded media: ${stagedOut}. Running publish audits...`);
