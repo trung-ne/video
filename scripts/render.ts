@@ -874,17 +874,21 @@ try {
   // Copies of only the files this timeline uses: Windows bundles would copy all
   // of public/ (≈1.3 GB), and junction-linked files intermittently 404'd under
   // parallel tabs. See linked-public.ts.
-  const usedPublic = createUsedAssetsPublic(raw, resolveAssetSrc, typeof raw.audio === "string" ? [raw.audio] : []);
+  // Both the copy and the Remotion bundle live in the run's staging dir, not
+  // %TEMP%: the CLI's own bundle (remotion-webpack-bundle-* in %TEMP%) lost
+  // files mid-render to a temp sweep, and every 404 cancels the whole render.
+  const usedPublic = createUsedAssetsPublic(raw, resolveAssetSrc, typeof raw.audio === "string" ? [raw.audio] : [], stagingDir);
   const linkedPublic = usedPublic.dir;
+  const bundleDir = path.join(stagingDir, "bundle");
   console.log(`Render public dir: ${usedPublic.fileCount} referenced files copied.`);
   const remotionArgs = [
     remotionCli,
     "render",
-    "src/index.ts",
+    // A pre-built bundle dir (has index.html) is used as-is; public/ is inside it.
+    bundleDir,
     compositionId,
     stagedOut,
     `--props=${propsTmpFile}`,
-    `--public-dir=${linkedPublic}`,
     "--log=info",
     // Browser/page setup timeout (default 30s) — long timelines exceed it on a busy machine.
     "--timeout=120000",
@@ -904,6 +908,15 @@ try {
   ].filter(Boolean);
 
   try {
+    await measureProcess("remotion-bundle", () => runProcessWithDllInitRetry({
+      phase: "remotion-bundle",
+      executable: process.execPath,
+      args: [remotionCli, "bundle", "src/index.ts", `--out-dir=${bundleDir}`, `--public-dir=${linkedPublic}`, "--log=info"],
+      cwd: process.cwd(),
+      signal: pipelineAbort.signal,
+      retryDllInitFailure: true,
+      beforeRetry: () => fs.rmSync(bundleDir, { recursive: true, force: true }),
+    }));
     await measureProcess("remotion-render", () => runProcessWithDllInitRetry({
       phase: "remotion-render",
       executable: process.execPath,
@@ -918,6 +931,8 @@ try {
     throw error;
   } finally {
     removeLinkedPublic(linkedPublic);
+    // Intermediate only (the bundle holds a second copy of the used files).
+    fs.rmSync(bundleDir, { recursive: true, force: true });
   }
 
   console.log(`\nEncoded media: ${stagedOut}. Running publish audits...`);

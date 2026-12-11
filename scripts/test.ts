@@ -2791,6 +2791,23 @@ test("STAT_REVEAL shrinks long stats to fit between the measure card and the cat
   }
 });
 
+test("render copies used assets and bundles inside the run dir, never in the OS temp dir", () => {
+  const { createUsedAssetsPublic } = require("./linked-public");
+  const runDir = fs.mkdtempSync(path.join(os.tmpdir(), "cat-run-dir-"));
+  const used = createUsedAssetsPublic({ src: "characters/cat_worker" }, (ref: string) =>
+    ref === "characters/cat_worker" ? "styles/d/generated-assets/characters/cat_worker.png" : ref, [], runDir);
+  assert.strictEqual(path.dirname(used.dir), runDir);
+  assert.strictEqual(used.fileCount, 1);
+  assert.ok(fs.existsSync(path.join(used.dir, "styles/d/generated-assets/characters/cat_worker.png")));
+  fs.rmSync(runDir, { recursive: true, force: true });
+  // render.ts must pass that dir to createUsedAssetsPublic and render from its own bundle.
+  const render = fs.readFileSync(path.join("scripts", "render.ts"), "utf8");
+  assert.match(render, /createUsedAssetsPublic\([^)]*stagingDir\)/);
+  assert.match(render, /const bundleDir = path\.join\(stagingDir, "bundle"\)/);
+  assert.match(render, /"bundle", "src\/index\.ts", `--out-dir=\$\{bundleDir\}`/);
+  assert.ok(!/"render",\s*"src\/index\.ts"/.test(render), "render must not re-bundle src/index.ts into %TEMP%");
+});
+
 test("asset needs map refs to the production file the generator must draw", () => {
   assert.deepStrictEqual(classifyAssetRef("props/riot_shield"), {
     kind: "icon", ref: "props/riot_shield", category: "props", name: "riot_shield",

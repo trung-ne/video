@@ -71,14 +71,21 @@ export function removeLinkedPublic(dir: string): void {
  * from the request path while keeping the dir small. Every string in the
  * timeline that names a file under public/ (directly or as a manifest alias)
  * is copied; anything missed fails loudly as a 404, never silently.
+ *
+ * `parentDir` places the copy somewhere other than the OS temp dir. render.ts
+ * puts it (and the Remotion bundle) inside the run's staging dir: on
+ * 2026-12-11 something swept %TEMP% mid-render and Remotion's server answered
+ * 404 (lstat ENOENT) for files it had copied, cancelling two renders.
  */
 export function createUsedAssetsPublic(
   timeline: unknown,
   resolve: (ref: string) => string,
   keepPaths: string[] = [],
+  parentDir: string = os.tmpdir(),
 ): { dir: string; fileCount: number } {
   const realPublic = path.join(process.cwd(), "public");
-  const tmpPublic = fs.mkdtempSync(path.join(os.tmpdir(), "used-public-"));
+  fs.mkdirSync(parentDir, { recursive: true });
+  const tmpPublic = fs.mkdtempSync(path.join(parentDir, "used-public-"));
   const wanted = new Set<string>();
   const consider = (value: string) => {
     if (!value || value.length > 400 || /^(#|rgb|hsl|linear-|radial-|https?:)/.test(value)) return;
