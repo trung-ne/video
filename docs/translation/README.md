@@ -12,7 +12,7 @@ Kênh "Money around the world": một con mèo giải thích tiền ở các nư
 Khán giả 18–40 tuổi, mới tìm hiểu đầu tư — không giả định họ biết thuật ngữ. Nội dung chỉ
 mang tính giáo dục, không phải lời khuyên đầu tư.
 
-## Năm nguyên tắc
+## Sáu nguyên tắc
 
 1. **Kể lại, không dịch câu.** Đọc hết bản gốc, hiểu ý từng đoạn, rồi viết như một người
    bản xứ làm kênh giải thích sẽ nói. Đổi trật tự trong đoạn, gộp hay tách câu đều được.
@@ -29,6 +29,9 @@ mang tính giáo dục, không phải lời khuyên đầu tư.
    có. Thấy số gốc nghi sai hoặc méo do ASR → tự tra nguồn (WebSearch) trước, xử lý theo bước
    "Tự kiểm chứng" của [/translate-script](../../.claude/commands/translate-script.md); chỉ
    hỏi người dùng những gì tra rồi vẫn chưa chắc.
+6. **Gọn hơn bản gốc nói.** Văn nói tiếng Việt lặp ý nhiều; bản đích bỏ câu diễn đạt lại,
+   đoạn tóm tắt trùng và cụm thừa — giữ mọi dữ kiện, ví dụ, câu đùa và mạch lập luận. Xem bước
+   "Rút gọn" của [/translate-script](../../.claude/commands/translate-script.md).
 
 ## Quy đổi số lớn (chỗ sai nhiều nhất)
 
@@ -69,4 +72,5 @@ thu nhỏ chữ. Dấu `·` ngăn hai cụm dùng được cho mọi ngôn ngữ
 - [ ] Không còn chữ ngôn ngữ gốc (trừ tên riêng giữ có chủ đích).
 - [ ] Dòng đầu là hook, không chào hỏi; câu giới thiệu mèo đúng chỗ; kết khép vòng.
 - [ ] Không câu nào phải đọc hai lần mới hiểu.
+- [ ] Không câu nào chỉ nhắc lại câu trước; thời lượng ước tính không dài hơn video gốc.
 - [ ] Checklist riêng ở cuối style guide ngôn ngữ đích.

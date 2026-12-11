@@ -34,7 +34,17 @@ Nguồn là project id → đọc `projects/<id>/script.txt` (không có thì `t
    không dịch từng câu. Đây đã là bản biên tập xong (dạng `script.txt`): mỗi dòng một đoạn
    1–3 câu, dòng đầu là con số sốc nhất, không chào hỏi, câu giới thiệu mèo đúng chỗ. Số dòng
    có thể khác bản Việt nhưng **không thêm, bớt hay đổi sự thật**.
-4. **Tự kiểm chứng điểm nghi ngờ — không đẩy sang người dùng khi tự tra được.** Với mỗi
+4. **Rút gọn — bỏ phần lặp ý.** Người nói Việt hay nhắc lại ý; đọc to bằng TTS, câu lặp làm
+   video dài và chán. Rà toàn bài, bỏ:
+   - câu chỉ diễn đạt lại câu trước ("In other words…", "To put it simply…", "Basically…");
+   - đoạn tóm tắt giữa bài lặp nguyên ý đã nói (giữ một câu nối nếu cần);
+   - vế chú thích hiển nhiên, cụm thừa ("a regular part of any economy", "according to your policy").
+   **Không bỏ**: con số, sự kiện, ví dụ mới, câu chuyển ý, câu đùa của bản gốc, cái kết khép
+   vòng; một chuỗi nhân quả cố ý lặp nhịp ("The more… the more…") là phong cách, không phải
+   lặp ý. Mục tiêu: bản đích ngắn hơn bản dịch sát 10–20% và thời lượng ước tính (en ~160
+   từ/phút ở `--speed 1.15`) không dài hơn video Việt gốc. Phần lặp thật ít hơn mục tiêu →
+   dừng ở đó và ghi lý do trong notes, không cắt ý để đạt số.
+5. **Tự kiểm chứng điểm nghi ngờ — không đẩy sang người dùng khi tự tra được.** Với mỗi
    con số/sự kiện nghi ngờ (ASR méo như "7,2.000 tỷ đô", số liệu không ghi thời điểm, số
    lệch với hiểu biết chung, tên riêng không chắc) → dùng WebSearch (`standard`; kết quả
    mỏng hoặc cũ thì `extended`) tìm nguồn gốc: tổ chức công bố, năm/quý của số liệu, con số
@@ -49,14 +59,15 @@ Nguồn là project id → đọc `projects/<id>/script.txt` (không có thì `t
    - **Không tìm được nguồn** → viết thận trọng, giữ trong mục "Cần người dùng xác nhận".
    Chỉ gọi là "cần xác nhận" những gì đã tra mà vẫn chưa chắc. Không đưa thông tin trong
    query ngoài chính sự kiện cần tra.
-5. **Tự soát** theo checklist trong README + cuối style guide: đọc thầm từng dòng ở tốc độ
+6. **Tự soát** theo checklist trong README + cuối style guide: đọc thầm từng dòng ở tốc độ
    nói; câu phải đọc hai lần mới hiểu thì viết lại; số TTS có thể đọc sai thì đổi cách ghi.
-6. **Ghi file** cạnh file nguồn (không ghi đè nguồn):
+7. **Ghi file** cạnh file nguồn (không ghi đè nguồn):
    - `<tên nguồn>.<lang>.txt` — kịch bản đích, UTF-8, chỉ có lời đọc (không tiêu đề, không
      ghi chú, không đánh số dòng) vì `/new-video` chép nguyên văn làm `transcript.txt` +
      `script.txt`.
    - `<tên nguồn>.<lang>.notes.md` — bảng thuật ngữ, bảng quy đổi số (kèm tỷ giá nếu đổi
-     tiền), chỗ đã bản địa hoá và vì sao, dòng gộp/tách so với bản Việt, mục **Kiểm chứng**
+     tiền), chỗ đã bản địa hoá và vì sao, dòng gộp/tách so với bản Việt, mục **Rút gọn** (số từ
+     trước → sau, thời lượng ước tính, các câu đã bỏ và vì sao lặp), mục **Kiểm chứng**
      (mỗi điểm: nghi ngờ gì → tra được gì → link nguồn + thời điểm → đã xử lý ra sao), mục
      "Cần người dùng xác nhận" chỉ gồm điểm tra rồi vẫn chưa chắc, và **gợi ý chữ trên hình** cho các con số/khái niệm chính (theo mục
      "Chữ trên hình" của style guide) để lúc viết storyboard dùng lại.
