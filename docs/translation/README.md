@@ -3,7 +3,8 @@
 Luồng chính: kịch bản tiếng Việt → [/translate-script](../../.claude/commands/translate-script.md)
 → [/new-video](../../.claude/commands/new-video.md) với file đã dịch. Cũng dùng ở bước 3–4
 của [/translate-video](../../.claude/commands/translate-video.md) (dịch một video đã dựng). Style guide riêng:
-[en.md](en.md) · [ko.md](ko.md) · [ja.md](ja.md).
+[en.md](en.md) · [ko.md](ko.md) · [ja.md](ja.md) · [de.md](de.md). Không ghi ngôn ngữ,
+/translate-script làm cả 4.
 
 ## Giọng kênh
 
@@ -24,7 +25,12 @@ mang tính giáo dục, không phải lời khuyên đầu tư.
    thiệu mèo đặt đúng chỗ như bản gốc (thường sau đoạn hook).
 4. **Bản địa hoá có kiểm soát.** Giải thích thêm khi khán giả đích không có bối cảnh (ví dụ
    người Hàn không cần giải thích jeonse, người Anh/Nhật cần). Bỏ chi tiết chỉ người Việt
-   hiểu. Ghi mọi thay đổi kiểu này vào `translation-notes.<lang>.md`.
+   hiểu. Câu lấy Việt Nam làm điểm quy chiếu của người xem ("người Việt mình", "ở nước ta",
+   lương/lãi suất/giá nhà ở Việt Nam) → đổi sang số liệu đã tra nguồn của nước đích (ko → Hàn,
+   ja → Nhật, de → Đức) hoặc góc toàn cầu (en); Việt Nam là chủ đề câu chuyện thì giữ. Quy
+   trình: bước "Bản địa hoá thông tin Việt Nam" của
+   [/translate-script](../../.claude/commands/translate-script.md). Ghi mọi thay đổi kiểu
+   này vào notes.
 5. **Không bịa, tự kiểm chứng.** Không thêm số liệu, trích dẫn hay sự kiện mà bản gốc không
    có. Thấy số gốc nghi sai hoặc méo do ASR → tự tra nguồn (WebSearch) trước, xử lý theo bước
    "Tự kiểm chứng" của [/translate-script](../../.claude/commands/translate-script.md); chỉ
@@ -35,19 +41,21 @@ mang tính giáo dục, không phải lời khuyên đầu tư.
 
 ## Quy đổi số lớn (chỗ sai nhiều nhất)
 
-| vi | Giá trị | en | ko | ja |
-|---|---|---|---|---|
-| nghìn | 10³ | thousand | 천 | 千 |
-| vạn (10 nghìn) | 10⁴ | ten thousand | 만 | 万 |
-| triệu | 10⁶ | million | 백만 | 百万 |
-| trăm triệu | 10⁸ | hundred million | 억 | 億 |
-| tỷ | 10⁹ | billion | 10억 | 10億 |
-| nghìn tỷ | 10¹² | trillion | 조 | 兆 |
+| vi | Giá trị | en | ko | ja | de |
+|---|---|---|---|---|---|
+| nghìn | 10³ | thousand | 천 | 千 | Tausend |
+| vạn (10 nghìn) | 10⁴ | ten thousand | 만 | 万 | zehntausend |
+| triệu | 10⁶ | million | 백만 | 百万 | Million |
+| trăm triệu | 10⁸ | hundred million | 억 | 億 | hundert Millionen |
+| tỷ | 10⁹ | billion | 10억 | 10億 | **Milliarde** |
+| nghìn tỷ | 10¹² | trillion | 조 | 兆 | **Billion** |
 
 - Tiếng Hàn và Nhật đếm theo nhóm **4 chữ số** (만/万, 억/億, 조/兆); tiếng Anh và Việt nhóm
-  3. Ví dụ: 1.900 nghìn tỷ won = 1.9 quadrillion won = **1,900조 원** = **1900兆ウォン**.
+  3. Ví dụ: 1.900 nghìn tỷ won = 1.9 quadrillion won = **1,900조 원** = **1900兆ウォン** = **1900 Billionen Won**.
+- Tiếng Đức: `Billion` = 10¹² (bằng `trillion` tiếng Anh), `Milliarde` = 10⁹ — số tra từ
+  nguồn tiếng Anh phải đổi lại, đừng chép chữ "billion".
 - Tiền tệ: giữ đồng tiền của câu chuyện (won ở video Hàn, yen ở video Nhật). Số tiền bằng VNĐ
-  thì đổi sang tiền của khán giả đích (en → USD, ko → 원, ja → 円), làm tròn, ghi tỷ giá
+  thì đổi sang tiền của khán giả đích (en → USD, ko → 원, ja → 円, de → Euro), làm tròn, ghi tỷ giá
   đã dùng vào notes. Ví dụ minh hoạ ("giả sử bạn có 100 triệu") → chọn số tròn tự nhiên
   với khán giả đích thay vì quy đổi lẻ.
 - Phần trăm, năm, tỷ số giữ nguyên giá trị; chỉ đổi cách ghi theo style guide.

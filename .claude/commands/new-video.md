@@ -13,7 +13,7 @@ cũ (không khai `QUALITY_PROFILE`) dùng hợp đồng legacy:
 ## Ngôn ngữ
 
 Xác định ngôn ngữ của kịch bản trước khi làm. File `<tên>.<lang>.txt` do
-[/translate-script](translate-script.md) tạo ra là bản en/ko/ja đã biên tập; đọc kèm
+[/translate-script](translate-script.md) tạo ra là bản en/ko/ja/de đã biên tập; đọc kèm
 `<tên>.<lang>.notes.md` và style guide [docs/translation/<lang>.md](../../docs/translation/README.md).
 
 | lang | Cờ cho `npm run lean` | Slug |
@@ -22,6 +22,7 @@ Xác định ngôn ngữ của kịch bản trước khi làm. File `<tên>.<lan
 | en | `--engine kokoro --voice am_echo --lang en --speed 1.15` | `en-<chủ đề>` |
 | ko | `--voice ko-KR-InJoonNeural --lang ko` | `ko-<chủ đề>` |
 | ja | `--voice ja-JP-KeitaNeural --lang ja` | `ja-<chủ đề>` |
+| de | `--voice de-DE-ConradNeural --lang de` | `de-<chủ đề>` |
 
 `--lang` sai là sai alignment và sai font (chữ Nhật rơi về font Trung) — luôn truyền khi
 không phải tiếng Việt, kể cả khi chạy lại `--from …`.

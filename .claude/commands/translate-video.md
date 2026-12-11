@@ -17,6 +17,7 @@ Mẫu đã làm: `video-015-en-korea-leverage-full-v2` (bản tiếng Anh của 
 | en | `--engine kokoro --voice am_echo --speed 1.15` (tự nhiên nhất) hoặc Edge `en-US-GuyNeural` | en | |
 | ja | Edge `ja-JP-KeitaNeural` / `ja-JP-NanamiNeural` | ja | font tự chọn theo `--lang` — xem dưới |
 | ko | Edge `ko-KR-InJoonNeural` / `ko-KR-SunHiNeural` | ko | |
+| de | Edge `de-DE-ConradNeural` / `de-DE-KatjaNeural` | de | font Latin, không cần font riêng |
 | zh | Edge `zh-CN-YunxiNeural` / `zh-CN-XiaoxiaoNeural` | zh | |
 | khác | Edge `<locale>-<Name>Neural` | mã ISO 2 chữ | Hỏi người dùng nếu không rõ giọng |
 
@@ -42,10 +43,11 @@ Font chọn theo ngôn ngữ đọc (`--lang` → alignment → `timeline.langua
    (`storyboard.json`, `timeline.json`, audio, `words.json`…).
 3. **Dịch `script.txt`** theo cùng luật với [/translate-script](translate-script.md) — bắt buộc đọc
    [docs/translation/README.md](../../docs/translation/README.md) + style guide ngôn ngữ đích
-   (`docs/translation/<lang>.md`; en/ko/ja đã có, ngôn ngữ khác thì hỏi người dùng). Viết lại
+   (`docs/translation/<lang>.md`; en/ko/ja/de đã có, ngôn ngữ khác thì hỏi người dùng). Viết lại
    tự nhiên như người bản xứ kể chuyện, không dịch máy; đối chiếu mọi con số theo bảng quy
    đổi đơn vị; số viết theo cách TTS ngôn ngữ đó đọc đúng. Ghi kèm
-   `projects/<id mới>/translation-notes.<lang>.md` (thuật ngữ, quy đổi, chỗ bản địa hoá).
+   `projects/<id mới>/translation-notes.<lang>.md` (thuật ngữ, quy đổi, chỗ bản địa hoá — thông tin Việt Nam đổi theo bước
+   "Bản địa hoá thông tin Việt Nam" của /translate-script).
 4. **Chép rồi sửa `storyboard-data.ts` từng scene** (luật 5: không regex/codemod hàng
    loạt). Với mỗi scene:
    - `marker` và `text` của beat → chuỗi con **nguyên văn** của script mới, đúng thứ tự.
