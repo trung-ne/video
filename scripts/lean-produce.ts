@@ -3,16 +3,20 @@
  *
  *   npm run lean -- --project <id> [--from build|tts|align|compile|contact]
  *     [--to build|tts|align|compile|contact] [--engine edge|kokoro]
- *     [--voice vi-VN-NamMinhNeural] [--lang vi] [--tts-retries 6] [--no-contact]
+ *     [--voice vi-VN-NamMinhNeural] [--lang vi] [--speed 1.0] [--tts-retries 6] [--no-contact]
  *
  * Runs, in order: build-storyboard → storyboard-to-tts → TTS → align_words →
  * compile-storyboard → contact sheets.
  *
  * TTS engines (both cache finished scenes and write the same durations.json):
  *   edge   (default) — Edge TTS, retried: it drops with NoAudioReceived.
- *   kokoro — local Kokoro-82M, no Vietnamese. Default voice am_michael, align
+ *   kokoro — local Kokoro-82M, no Vietnamese. Default voice am_echo, align
  *            language en. Runs in .venv-kokoro (override: KOKORO_PYTHON).
  *            The Kokoro lang_code is the voice's first letter (a=US, b=UK…).
+ *
+ * --speed: speaking-rate multiplier for either engine (1.15 = 15% faster;
+ * Edge gets it as --rate +15%). Part of the TTS cache key, so changing it
+ * re-synthesizes every scene — pass the same value on every --from tts|… re-run.
  *
  * It stops before render on purpose: the contact sheets are the visual gate.
  * Review diagnostics/<id>/contact/sheet-*.png, fix storyboard-data.ts, re-run
@@ -80,9 +84,13 @@ function main(): void {
   const want = (s: Stage) => STAGES.indexOf(s) >= from && STAGES.indexOf(s) <= to;
   const engine = arg("--engine") ?? "edge";
   if (engine !== "edge" && engine !== "kokoro") throw new Error("--engine must be edge or kokoro");
-  const voice = arg("--voice") ?? (engine === "kokoro" ? "am_michael" : "vi-VN-NamMinhNeural");
+  const voice = arg("--voice") ?? (engine === "kokoro" ? "am_echo" : "vi-VN-NamMinhNeural");
   const lang = arg("--lang") ?? (engine === "kokoro" ? KOKORO_WHISPER_LANG[voice[0]] ?? "en" : "vi");
   const retries = Math.max(1, Number(arg("--tts-retries") ?? 6));
+  const speed = Number(arg("--speed") ?? 1);
+  if (!Number.isFinite(speed) || speed < 0.5 || speed > 2) throw new Error("--speed must be between 0.5 and 2");
+  const edgeRatePct = Math.round((speed - 1) * 100);
+  const edgeRate = `${edgeRatePct >= 0 ? "+" : ""}${edgeRatePct}%`;
   const utf8 = { PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" };
   const storyboard = path.join(dir, "storyboard.json");
   const audioDir = path.join("public", "audio", project);
@@ -107,6 +115,7 @@ function main(): void {
         "--manifest", path.join(dir, "durations.json"),
         "--voice", voice,
         "--lang", voice[0],
+        "--speed", String(speed),
       ], utf8);
     }
   }
@@ -118,6 +127,7 @@ function main(): void {
       "--outdir", audioDir,
       "--manifest", path.join(dir, "durations.json"),
       "--voice", voice,
+      "--rate", edgeRate,
     ];
     // NoAudioReceived comes in bursts when Edge throttles; retrying at once just
     // burns attempts. Back off 1, 2, 4… min (capped at 5) between attempts.

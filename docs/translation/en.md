@@ -1,6 +1,6 @@
 # English (en) — script style guide
 
-Voice: Kokoro `am_michael` (default) or Edge `en-US-GuyNeural`. Audience: US / UK / EU.
+Voice: Kokoro `am_echo` (default) or Edge `en-US-GuyNeural`. Audience: US / UK / EU.
 Reference: [video-015 script](../../projects/video-015-en-korea-leverage-full-v2/script.txt).
 Common rules: [README.md](README.md).
 

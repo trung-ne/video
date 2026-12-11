@@ -19,12 +19,16 @@ Xác định ngôn ngữ của kịch bản trước khi làm. File `<tên>.<lan
 | lang | Cờ cho `npm run lean` | Slug |
 |---|---|---|
 | vi | (mặc định) | `<chủ đề>` |
-| en | `--engine kokoro --voice am_michael --lang en` | `en-<chủ đề>` |
+| en | `--engine kokoro --voice am_echo --lang en --speed 1.15` | `en-<chủ đề>` |
 | ko | `--voice ko-KR-InJoonNeural --lang ko` | `ko-<chủ đề>` |
 | ja | `--voice ja-JP-KeitaNeural --lang ja` | `ja-<chủ đề>` |
 
 `--lang` sai là sai alignment và sai font (chữ Nhật rơi về font Trung) — luôn truyền khi
 không phải tiếng Việt, kể cả khi chạy lại `--from …`.
+
+`--speed` (hệ số tốc độ đọc, cả Kokoro lẫn Edge) nằm trong khoá cache TTS: chạy lại
+`--from tts|align|…` phải truyền đúng giá trị cũ, không thì TTS đọc lại toàn bộ ở tốc độ khác.
+Kokoro 1.0 chỉ ~146 từ/phút — chậm với video giải thích tiếng Anh, nên mặc định 1.15 (~168).
 
 ## Các bước
 

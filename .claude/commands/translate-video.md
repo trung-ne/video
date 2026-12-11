@@ -14,7 +14,7 @@ Mẫu đã làm: `video-015-en-korea-leverage-full-v2` (bản tiếng Anh của 
 
 | lang | Engine / voice | `--lang` align | Ghi chú |
 |---|---|---|---|
-| en | `--engine kokoro --voice am_michael` (tự nhiên nhất) hoặc Edge `en-US-GuyNeural` | en | |
+| en | `--engine kokoro --voice am_echo --speed 1.15` (tự nhiên nhất) hoặc Edge `en-US-GuyNeural` | en | |
 | ja | Edge `ja-JP-KeitaNeural` / `ja-JP-NanamiNeural` | ja | font tự chọn theo `--lang` — xem dưới |
 | ko | Edge `ko-KR-InJoonNeural` / `ko-KR-SunHiNeural` | ko | |
 | zh | Edge `zh-CN-YunxiNeural` / `zh-CN-XiaoxiaoNeural` | zh | |

@@ -177,9 +177,9 @@ output/<id>/video.mp4 + production-report.json                    ← render
 
 ```bash
 npm run lean -- --project <id> [--from build|tts|align|compile|contact]
-npm run lean -- --project <id> --engine kokoro [--voice am_michael]   # tiếng Anh: Kokoro local (.venv-kokoro), không có tiếng Việt
+npm run lean -- --project <id> --engine kokoro [--voice am_echo] --speed 1.15   # tiếng Anh: Kokoro local (.venv-kokoro), không có tiếng Việt; --speed nằm trong khoá cache TTS
 npm run contact-sheet -- --project <id> [--scene a,b]
-npm run render -- --project <id>          # --strict để ép strict trên project lean
+npm run render -- --project <id>          # --strict để ép strict trên project lean; --no-sfx bỏ tiếng hiệu ứng
 npm start                                 # Remotion Studio
 npm run check                             # typecheck + toàn bộ test
 npm run triage -- --report output/<id>/.runs/<run-id>/production-report.json   # chẩn đoán read-only
