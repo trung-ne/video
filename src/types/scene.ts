@@ -18,7 +18,7 @@ export type SlotId =
   | "FAR_LEFT"      // (0.15, 0.40)
   | "FAR_RIGHT"     // (0.85, 0.40)
   | "LEFT_BOTTOM"   // (0.20, 0.65)
-  | "RIGHT_BOTTOM"  // (0.80, 0.65);
+  | "RIGHT_BOTTOM"  // (0.80, 0.58) — feet stay above the subtitle band (y > 0.75);
 
 export type TextSlotId =
   | "TOP_TITLE"         // (0.50, 0.12)
@@ -384,7 +384,7 @@ export const SLOT_POSITIONS: Record<SlotId, { x: number; y: number }> = {
   FAR_LEFT:     { x: 0.15, y: 0.52 },
   FAR_RIGHT:    { x: 0.85, y: 0.52 },
   LEFT_BOTTOM:  { x: 0.20, y: 0.65 },
-  RIGHT_BOTTOM: { x: 0.80, y: 0.65 },
+  RIGHT_BOTTOM: { x: 0.80, y: 0.58 },  // was 0.65: STAT_REVEAL/QA_REVEAL cat feet reached y≈0.84 and hit two-line subtitles
 };
 
 export const TEXT_SLOT_POSITIONS: Record<TextSlotId, { x: number; y: number }> = {
