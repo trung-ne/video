@@ -328,6 +328,15 @@ for (const style of ["c", "d", "f"] as const) {
       }
     }
   }
+  // Same for style-local characters (e.g. a new role costume drawn by
+  // scripts/generate-assets.ts): the ref keeps the file stem, underscores included.
+  const styleCharacterDir = path.join(publicDir, prefix, "generated-assets", "characters");
+  if (fs.existsSync(styleCharacterDir)) {
+    for (const file of fs.readdirSync(styleCharacterDir)) {
+      if (!/\.png$/i.test(file)) continue;
+      map[`characters/${path.basename(file, path.extname(file))}`] ??= `${prefix}generated-assets/characters/${file}`;
+    }
+  }
   // Style-local photo/evidence backgrounds are deliberate additions rather
   // than mirrors of a legacy base asset. Publish them by their stable logical
   // background ref so a selected style can own an authored PHOTO_EVIDENCE shot.

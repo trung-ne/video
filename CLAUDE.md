@@ -159,6 +159,10 @@ văn câu đầu. Script chặn nếu `video.mp4` lệch thời lượng với `
   `assets/scenes/cafe.svg`); [assetPaths.ts](src/engine/assetPaths.ts) tra alias trong
   `public/assets.manifest.json`. Style hiện dùng: `ASSET_STYLE` trong `.env`
   (`public/styles/<style>/generated-assets/`).
+- Ref thiếu art (icon `finance|props|people|ui/<tên>`, nhân vật `characters/<tên>`) được
+  `npm run lean` tự vẽ trước build bằng `scripts/generate-assets.ts` (style-local, cần
+  `AISTUDIO_API_KEY`; mô tả qua `export const ASSET_BRIEFS` trong storyboard-data.ts;
+  `--no-auto-assets` để bỏ). Stage thiếu vẫn phải vẽ tay + anchor. Chi tiết: /add-asset.
 - Xem asset có sẵn: `npm run list-assets`. Ảnh thật chỉ dùng danh sách
   `approvedPhotoPaths()` ([photoPolicy.ts](src/engine/photoPolicy.ts)) — không có mặt người.
 - Pose mèo: `cat` `cat_explain` `cat_talk` `cat_think` `cat_surprised` `cat_happy`

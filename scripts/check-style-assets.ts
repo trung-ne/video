@@ -23,6 +23,12 @@ const expected = sources.flatMap((source) => {
 const targetRoot = path.join(publicRoot, "styles", style);
 const missing = expected.filter((relative) => !fs.existsSync(path.join(targetRoot, relative)));
 const extras: string[] = [];
+// Style-local art drawn by scripts/generate-assets.ts is a deliberate addition,
+// recorded with provenance; only unrecorded files are unexpected.
+const provenancePath = path.join(targetRoot, "generated-assets", "auto-generated.json");
+const recorded = new Set<string>(fs.existsSync(provenancePath)
+  ? Object.keys(JSON.parse(fs.readFileSync(provenancePath, "utf8")).assets ?? {})
+  : []);
 const walkTarget = (dir: string): void => {
   if (!fs.existsSync(dir)) return;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -30,7 +36,7 @@ const walkTarget = (dir: string): void => {
     if (entry.isDirectory()) walkTarget(full);
     else if (/\.(png|jpe?g|webp)$/i.test(entry.name)) {
       const relative = path.relative(targetRoot, full).replace(/\\/g, "/");
-      if (!expected.includes(relative)) extras.push(relative);
+      if (!expected.includes(relative) && !recorded.has(`styles/${style}/${relative}`)) extras.push(relative);
     }
   }
 };

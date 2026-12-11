@@ -4,9 +4,14 @@
  *   npm run lean -- --project <id> [--from build|tts|align|compile|contact]
  *     [--to build|tts|align|compile|contact] [--engine edge|kokoro]
  *     [--voice vi-VN-NamMinhNeural] [--lang vi] [--speed 1.0] [--tts-retries 6] [--no-contact]
+ *     [--no-auto-assets]
  *
- * Runs, in order: build-storyboard → storyboard-to-tts → TTS → align_words →
- * compile-storyboard → contact sheets.
+ * Runs, in order: generate-assets → build-storyboard → storyboard-to-tts → TTS →
+ * align_words → compile-storyboard → contact sheets.
+ *
+ * generate-assets (part of the build stage) draws icon/character art the
+ * storyboard names but the selected ASSET_STYLE lacks, so a missing asset stops
+ * the run before TTS instead of failing compile. --no-auto-assets skips it.
  *
  * TTS engines (both cache finished scenes and write the same durations.json):
  *   edge   (default) — Edge TTS, retried: it drops with NoAudioReceived.
@@ -97,6 +102,9 @@ function main(): void {
   const t0 = Date.now();
 
   if (want("build")) {
+    if (!process.argv.includes("--no-auto-assets")) {
+      must("generate missing assets", "npx", ["ts-node", "scripts/generate-assets.ts", "--project", project]);
+    }
     must("build storyboard", "npx", ["ts-node", "scripts/build-storyboard.ts", "--project", project]);
   }
 

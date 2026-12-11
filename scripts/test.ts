@@ -52,6 +52,7 @@ import { VISUAL_GRAMMARS, STAT_MAX_WIDTH } from "../src/engine/visualGrammars";
 import { compileScenes } from "../src/engine/sceneCompiler";
 import { injectLiveliness } from "../src/engine/liveliness";
 import { resolveAuthoredAssets } from "../src/engine/authoredAssets";
+import { buildAssetPrompt, classifyAssetRef, collectAuthoredAssetRefs, findMissingAssets } from "../src/engine/assetNeeds";
 import { approvedPhotoPaths, isApprovedNoFacePhoto } from "../src/engine/photoPolicy";
 import { fitTextToBox } from "../src/engine/textLayout";
 import { planShort, planShorts, textUnits, wrapText } from "../src/engine/shortsPlan";
@@ -2788,6 +2789,68 @@ test("STAT_REVEAL shrinks long stats to fit between the measure card and the cat
     assert.ok(size < 210, `${stat} should shrink, got ${size}`);
     assert.ok(fitTextToBox(stat, size, size, STAT_MAX_WIDTH, 400, 1).fits, `${stat} still overflows at ${size}px`);
   }
+});
+
+test("asset needs map refs to the production file the generator must draw", () => {
+  assert.deepStrictEqual(classifyAssetRef("props/riot_shield"), {
+    kind: "icon", ref: "props/riot_shield", category: "props", name: "riot_shield",
+    relativePath: "generated-assets/icons/props-riot-shield.png",
+  });
+  assert.deepStrictEqual(classifyAssetRef("characters/cat_riot_police"), {
+    kind: "character", ref: "characters/cat_riot_police", name: "cat_riot_police",
+    relativePath: "generated-assets/characters/cat_riot_police.png",
+  });
+  assert.strictEqual(classifyAssetRef("assets/scenes/burning_street.svg"), "stage");
+  for (const ref of ["backgrounds/paris.jpg", "evidence-map-04", "props/Fire", "props/a/b", "weapons/gun"]) {
+    assert.strictEqual(classifyAssetRef(ref), undefined, ref);
+  }
+});
+
+test("asset needs report only refs the selected style cannot resolve, with their scenes", () => {
+  const scenes = [
+    { slots: { who: "host", prop: "props/fire", anchor: "finance/money" } },
+    { slots: { icons: "props/fire|people/person|props/yellow_vest", stage: "assets/scenes/riot_street.svg" },
+      beats: [{ targetAssetId: "characters/cat_riot_police" }] },
+    { slots: { photo: "backgrounds/paris.jpg", content: "evidence-map-04" } },
+  ];
+  const refs = collectAuthoredAssetRefs(scenes, { host: { src: "characters/cat_explain" } });
+  assert.deepStrictEqual(refs.get("props/fire"), ["scene-001", "scene-002"]);
+  assert.deepStrictEqual(refs.get("characters/cat_explain"), ["CAST", "scene-001"]);
+  const style = {
+    "characters/cat_explain": "styles/d/generated-assets/characters/cat_explain.png",
+    "finance/money": "styles/d/generated-assets/icons/finance-money.png",
+    "people/person": "styles/d/generated-assets/icons/people-person.png",
+  };
+  const report = findMissingAssets(refs, style, { "props/fire": "a burning car" });
+  assert.deepStrictEqual(report.generatable.map((need) => need.ref).sort(),
+    ["characters/cat_riot_police", "props/fire", "props/yellow_vest"]);
+  assert.strictEqual(report.generatable.find((need) => need.ref === "props/fire")?.brief, "a burning car");
+  assert.deepStrictEqual(report.manualStages.map((stage) => stage.ref), ["assets/scenes/riot_street.svg"]);
+  assert.deepStrictEqual(report.unknown.map((item) => item.ref), ["evidence-map-04"]);
+  const prompt = buildAssetPrompt(report.generatable.find((need) => need.ref === "props/yellow_vest")!);
+  assert.ok(prompt.includes("yellow vest") && prompt.includes("#00FF00") && /No text/.test(prompt));
+});
+
+test("asset chroma key turns a green-screen drawing into a centred transparent production canvas", () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), "cat-chroma-"));
+  const draw = (file: string, shape: string) => spawnSync("python", ["-c",
+    `from PIL import Image, ImageDraw\nim=Image.new('RGB',(400,300),(0,255,0))\nd=ImageDraw.Draw(im)\n${shape}\nim.save(r'${file}')`], { encoding: "utf8" });
+  const input = path.join(temp, "raw.png");
+  const output = path.join(temp, "out.png");
+  assert.strictEqual(draw(input, "d.rectangle((40,60,140,240),fill=(200,60,40))").status, 0);
+  const keyed = spawnSync("python", [path.join("scripts", "asset_chroma_key.py"), "--input", input, "--output", output,
+    "--width", "200", "--height", "200", "--fill", "0.5"], { encoding: "utf8" });
+  assert.strictEqual(keyed.status, 0, keyed.stderr);
+  const probe = spawnSync("python", ["-c",
+    `from PIL import Image\nim=Image.open(r'${output}')\nprint(im.size, im.mode, im.getpixel((2,2))[3], im.getchannel('A').getbbox())`], { encoding: "utf8" });
+  // Subject 101x181 scaled so its long side is 50% of 200px, centred.
+  assert.strictEqual(probe.stdout.trim(), "(200, 200) RGBA 0 (72, 50, 128, 150)");
+  const blank = path.join(temp, "blank.png");
+  assert.strictEqual(draw(blank, "pass").status, 0);
+  const rejected = spawnSync("python", [path.join("scripts", "asset_chroma_key.py"), "--input", blank, "--output", output,
+    "--width", "200", "--height", "200"], { encoding: "utf8" });
+  assert.strictEqual(rejected.status, 2, "an all-background image must be rejected so the generator retries");
+  fs.rmSync(temp, { recursive: true, force: true });
 });
 
 test("STAT is light by default, dark only when authored, with separated measure card", () => {
