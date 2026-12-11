@@ -86,7 +86,7 @@ async function main() {
 
   try {
   const { bundle } = require("@remotion/bundler");
-  const { renderStill, selectComposition } = require("@remotion/renderer");
+  const { renderStill, selectComposition, openBrowser } = require("@remotion/renderer");
   const tb = Date.now();
   const serveUrl: string = await bundle({
     entryPoint: path.resolve("src/index.ts"),
@@ -96,7 +96,18 @@ async function main() {
   console.log(`bundle: ${(bundleMs / 1000).toFixed(1)}s`);
 
   const browserExecutable = findCachedChromeHeadlessShell();
-  const common = { serveUrl, browserExecutable: browserExecutable ?? undefined, inputProps: { timeline: stillTimeline } };
+  // Long timelines (30 min, ~185 scenes) take >30s (Remotion's default) to
+  // evaluate on a busy machine; the browser-setup timeout is not a quality gate.
+  // One shared headless browser for every still: without it renderStill opens
+  // (and closes) a new browser per frame, ~30s/still on a busy machine.
+  // Connecting can exceed Remotion's 25s on a busy machine right after a long
+  // bundle; one retry instead of failing the whole contact step.
+  const launch = () => openBrowser("chrome", { browserExecutable: browserExecutable ?? null });
+  const browser = await launch().catch((err: unknown) => {
+    console.warn(`openBrowser failed (${(err as Error).message.split("\n")[0]}), retrying once…`);
+    return launch();
+  });
+  const common = { serveUrl, browserExecutable: browserExecutable ?? undefined, inputProps: { timeline: stillTimeline }, timeoutInMilliseconds: 120_000, puppeteerInstance: browser };
   const composition = await selectComposition({ ...common, id: "CatExplainer" });
 
   const stillsDir = path.join(outDir, "stills");
@@ -138,6 +149,7 @@ async function main() {
     console.log(`  ${m.id} ✓`);
   }
   const renderMs = Date.now() - tr;
+  await browser.close({ silent: true }).catch(() => undefined);
 
   // Sheets come from every scene whose stills exist on disk.
   const have = meta.filter((m) => m.stills.every((s) => fs.existsSync(path.join(outDir, s))));

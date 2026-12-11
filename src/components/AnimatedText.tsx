@@ -220,7 +220,11 @@ export const AnimatedText: React.FC<Props> = ({
           pointerEvents: "none",
           // Wide enough to hold ~42 chars/line without wrapping to 3 lines,
           // narrow enough to stay clear of the frame edges (no clipped text).
-          maxWidth: canvasWidth * 0.8,
+          // Explicit width, not maxWidth: an absolute box at left:50% only gets
+          // the remaining 50% of the canvas as its shrink-to-fit limit, so a
+          // 73-char English cue wrapped to 3 lines and was ellipsised. The inner
+          // band still shrinks to its text (flex + justifyContent center).
+          width: canvasWidth * 0.8,
           display: "flex",
           justifyContent: "center",
         }}
