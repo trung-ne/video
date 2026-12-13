@@ -26,9 +26,9 @@ const LANG = /^[a-z]{2}$/;
 export const LANGUAGE_DEFAULTS: Record<string, { engine: "edge" | "kokoro"; voice: string; speed: number }> = {
   vi: { engine: "edge", voice: "vi-VN-NamMinhNeural", speed: 1 },
   en: { engine: "kokoro", voice: "am_echo", speed: 1.15 },
-  ko: { engine: "edge", voice: "ko-KR-InJoonNeural", speed: 1 },
-  ja: { engine: "edge", voice: "ja-JP-KeitaNeural", speed: 1.1 },
-  de: { engine: "edge", voice: "de-DE-ConradNeural", speed: 1.15 },
+  ko: { engine: "edge", voice: "ko-KR-InJoonNeural", speed: 1.15 },
+  ja: { engine: "kokoro", voice: "jf_nezumi", speed: 1.15 },
+  de: { engine: "edge", voice: "de-DE-ChristophNeural", speed: 1.15 },
   es: { engine: "edge", voice: "es-ES-AlvaroNeural", speed: 1 },
   zh: { engine: "edge", voice: "zh-CN-YunxiNeural", speed: 1 },
 };

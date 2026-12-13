@@ -24,9 +24,9 @@ theo folder ngôn ngữ — không cần truyền cờ:
 |---|---|
 | vi | Edge `vi-VN-NamMinhNeural` |
 | en | Kokoro `am_echo`, `--speed 1.15` |
-| ko | Edge `ko-KR-InJoonNeural` |
-| ja | Edge `ja-JP-KeitaNeural`, `--speed 1.1` |
-| de | Edge `de-DE-ConradNeural`, `--speed 1.15` |
+| ko | Edge `ko-KR-InJoonNeural`, `--speed 1.15` |
+| ja | Kokoro `jf_nezumi`, `--speed 1.15` (cần `pyopenjtalk` + `misaki[ja]` + `python -m unidic download` trong `.venv-kokoro`) |
+| de | Edge `de-DE-ChristophNeural`, `--speed 1.15` |
 
 Chỉ truyền `--voice/--engine/--speed` khi muốn đổi giọng. Project cũ dạng phẳng
 (`video-015-…`) không có folder ngôn ngữ → vẫn phải truyền `--lang` + giọng như trước;
