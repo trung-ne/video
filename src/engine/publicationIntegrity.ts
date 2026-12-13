@@ -90,7 +90,8 @@ export function assertOutputProjectIdentity(
     && relative !== ".."
     && !path.isAbsolute(relative);
   if (!insideOutput) return;
-  const [outputProjectId] = relative.split(path.sep);
+  // Nested ids ("video-019-x/en") own output/<video>/<lang>/, flat ids output/<id>/.
+  const outputProjectId = relative.split(path.sep).slice(0, projectId.split("/").length).join("/");
   const equal = process.platform === "win32"
     ? outputProjectId.toLowerCase() === projectId.toLowerCase()
     : outputProjectId === projectId;

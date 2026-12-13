@@ -8,6 +8,7 @@
  */
 import * as fs from "fs";
 import * as path from "path";
+import { projectIdOf, projectOutputDir, resolveProjectDir } from "../src/engine/projectPaths";
 import { sha256File } from "../src/audio/prepareAudio";
 import { verifyChunkAssemblyProvenance } from "../src/engine/chunkProvenance";
 import { checksumJson } from "../src/ai/transcriptCoverage";
@@ -29,15 +30,14 @@ function getArg(flag: string, fallback = ""): string {
 
 const projectArg = getArg("--project");
 const projectPath = projectArg
-  ? (fs.existsSync(projectArg) || projectArg.includes("/") || projectArg.includes("\\")
-      ? projectArg : path.join("projects", projectArg))
+  ? resolveProjectDir(projectArg)
   : "";
 const resolvedProjectPath = projectPath
   ? (fs.existsSync(projectPath) ? fs.realpathSync(path.resolve(projectPath)) : path.resolve(projectPath))
   : "";
-const projectId = resolvedProjectPath ? path.basename(resolvedProjectPath) : "";
+const projectId = resolvedProjectPath ? projectIdOf(resolvedProjectPath) : "";
 const timelinePath = getArg("--timeline", resolvedProjectPath ? path.join(resolvedProjectPath, "timeline.json") : "");
-const output = getArg("--out", projectId ? path.join("output", projectId, "video.mp4") : "");
+const output = getArg("--out", projectId ? path.join(projectOutputDir(projectId), "video.mp4") : "");
 if (!projectPath || !timelinePath || !output) {
   console.error("Usage: npm run publish -- --project <id> [--out output/<id>/video.mp4]");
   process.exit(2);

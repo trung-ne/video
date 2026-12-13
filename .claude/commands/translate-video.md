@@ -30,7 +30,7 @@ Font chọn theo ngôn ngữ đọc (`--lang` → alignment → `timeline.langua
   Chữ Latin/số vẫn là Segoe UI.
 - **Shorts:** hook/CTA vẽ bằng YuGothB / malgunbd / msyhbd; ja/zh ngắt dòng theo ký tự
   (、。」 không đứng đầu dòng), chữ CJK tính rộng gấp đôi.
-- Vì vậy **`--lang` phải đúng** khi chạy `npm run lean` — sai lang là sai font.
+- Vì vậy **`--lang` phải đúng** — project `<video>/<lang>` tự lấy đúng từ tên folder.
 - Ngôn ngữ chưa có trong bảng (Thái, Ả Rập, Hindi…): render thử một khung có chữ đó
   và xem ảnh trước khi viết storyboard; thêm vào `scriptFonts.ts` nếu cần font riêng.
 
@@ -38,9 +38,12 @@ Font chọn theo ngôn ngữ đọc (`--lang` → alignment → `timeline.langua
 
 1. **Kiểm tra gốc:** đọc `projects/<gốc>/script.txt`, `storyboard-data.ts`; xác nhận
    `QUALITY_PROFILE = "lean"`. Ngôn ngữ ngoài bảng → kiểm tra font theo mục trên.
-2. **Tạo project:** `projects/<số mới>-<lang>-<slug>/`. Số mới = số lớn nhất trong
-   `projects/` + 1. Chép `transcript.txt` gốc (để truy nguồn) — **không** chép file sinh ra
-   (`storyboard.json`, `timeline.json`, audio, `words.json`…).
+2. **Tạo project trong folder của video gốc:** `projects/<video>/<lang>/` — cùng số với
+   video gốc, không cấp số mới:
+   `npx ts-node scripts/new-project.ts --transcript projects/<gốc>/transcript.txt --video <video> --lang <lang>`
+   (transcript gốc chép vào để truy nguồn). **Không** chép file sinh ra (`storyboard.json`,
+   `timeline.json`, audio, `words.json`…). Gốc là project phẳng cũ (`video-015-…`) → hỏi
+   người dùng có chuyển nó vào layout mới bằng `scripts/migrate-project-layout.ts` trước không.
 3. **Dịch `script.txt`** theo cùng luật với [/translate-script](translate-script.md) — bắt buộc đọc
    [docs/translation/README.md](../../docs/translation/README.md) + style guide ngôn ngữ đích
    (`docs/translation/<lang>.md`; en/ko/ja/de đã có, ngôn ngữ khác thì hỏi người dùng). Viết lại
@@ -74,8 +77,8 @@ Font chọn theo ngôn ngữ đọc (`--lang` → alignment → `timeline.langua
    - Giữ grammar/asset/stage/pose khi vẫn hợp; đổi khi câu dịch nói khác đi.
    - Ghi chú đầu file: dịch từ project nào, ngôn ngữ, giọng.
    - Video dài: làm theo từng phần, sau mỗi phần chạy `npm run lean -- --project <id> --to build`.
-5. **Chạy:** `npm run lean -- --project <id> --voice <voice> --lang <lang>`
-   (thêm `--engine kokoro` cho en nếu dùng Kokoro).
+5. **Chạy:** `npm run lean -- --project <video>/<lang>` — giọng, engine và `--lang` tự lấy
+   theo folder ngôn ngữ (bảng trên chỉ cần khi muốn đổi giọng: thêm `--voice …`).
 6. **Nghe thử + kiểm tra align:** xem `projects/<id>/alignment.json` có marker nào khớp
    kém/thiếu không — ja/zh không có dấu cách nên dễ lệch; nếu lệch, chọn marker là cụm
    dài hơn, có dấu câu. Nghe vài `public/audio/<id>/sceneNN.wav` xem số/tên riêng đọc đúng.

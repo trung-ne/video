@@ -29,6 +29,7 @@
 import * as crypto from "crypto";
 import * as fs from "fs";
 import * as path from "path";
+import { resolveProjectDir } from "../src/engine/projectPaths";
 import { spawnSync } from "child_process";
 import { loadLocalEnvironment } from "./load-env";
 import {
@@ -173,7 +174,7 @@ async function generateOne(need: AssetTarget & { brief?: string }, style: AssetS
 }
 
 function loadProject(project: string): { refs: Map<string, string[]>; briefs: Record<string, string> } {
-  const dataPath = path.resolve("projects", project, "storyboard-data.ts");
+  const dataPath = path.join(resolveProjectDir(project), "storyboard-data.ts");
   if (!fs.existsSync(dataPath)) throw new Error(`${dataPath} not found`);
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const data = require(dataPath);

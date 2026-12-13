@@ -1,6 +1,7 @@
 /** Bind a manually reviewed candidate to its exact render artifacts. */
 import * as fs from "fs";
 import * as path from "path";
+import { projectIdOf, projectOutputDir, resolveProjectDir } from "../src/engine/projectPaths";
 import { sha256File } from "../src/audio/prepareAudio";
 import {
   assertBoundTimelineIdentity,
@@ -25,10 +26,9 @@ if (!args.includes("--confirm-manual-review")) {
   console.error("Refusing to invent a manual review. Inspect the exact contact sheet, then pass --confirm-manual-review.");
   process.exit(2);
 }
-const projectPath = fs.existsSync(projectArg) || projectArg.includes("/") || projectArg.includes("\\")
-  ? projectArg : path.join("projects", projectArg);
+const projectPath = resolveProjectDir(projectArg);
 const resolvedProjectPath = fs.realpathSync(path.resolve(projectPath));
-const id = path.basename(resolvedProjectPath);
+const id = projectIdOf(resolvedProjectPath);
 const timeline = path.join(resolvedProjectPath, "timeline.json");
 assertCanonicalTimelinePath(timeline, resolvedProjectPath);
 assertProjectCanonicalTimeline(resolvedProjectPath, timeline);
@@ -37,7 +37,7 @@ const canonicalTimelineIdentity = buildCanonicalTimelineIdentity({
   projectId: id,
   projectPath: resolvedProjectPath,
 });
-const video = path.resolve("output", id, "video.mp4");
+const video = path.join(projectOutputDir(id), "video.mp4");
 assertOutputProjectIdentity(video, id);
 const contact = video.replace(/\.mp4$/i, ".contact.jpg");
 const visual = video.replace(/\.mp4$/i, ".visual-audit.json");

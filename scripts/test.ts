@@ -5,6 +5,10 @@ import * as path from "path";
 import { spawnSync } from "child_process";
 import { indexTranscript, makeSourceRange, validateStoryboardCoverage, checksumJson } from "../src/ai/transcriptCoverage";
 import { Storyboard } from "../src/types/storyboard";
+import {
+  duplicateVideoNumbers, highestVideoNumber, isProjectId, parseProjectId, projectAudioRef, projectIdOf,
+  projectOutputDir, repoRootPrefix, resolveProjectDir, videoFolderForNumber,
+} from "../src/engine/projectPaths";
 import { resolveAssetRequest, resolveAssetRequests } from "../src/engine/assetResolver";
 import { AssetManifest } from "../src/types/assets";
 import { compileStoryboard, subtitleMayBreakBefore } from "../src/engine/storyboardCompiler";
@@ -4802,6 +4806,50 @@ test("Korean subtitle cues never end right before a counter or unit word", () =>
   for (const word of ["번역", "배열이", "명심할게요.", "개발비를", "달러화", "반복해서", "money", "18%"]) {
     assert.equal(subtitleMayBreakBefore(word), true, word);
   }
+});
+
+test("nested projects: one video folder, one sub-folder per language", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "project-paths-"));
+  try {
+    fs.mkdirSync(path.join(root, "projects", "video-019-samsung-empire", "en"), { recursive: true });
+    fs.mkdirSync(path.join(root, "projects", "video-019-samsung-empire", "ko"), { recursive: true });
+    fs.mkdirSync(path.join(root, "projects", "video-015-en-korea-leverage-full-v2"), { recursive: true });
+
+    const en = resolveProjectDir("video-019-samsung-empire/en", root);
+    assert.equal(projectIdOf(en, root), "video-019-samsung-empire/en");
+    assert.deepEqual(parseProjectId("video-019-samsung-empire/en"), { video: "video-019-samsung-empire", lang: "en" });
+    assert.equal(projectAudioRef("video-019-samsung-empire/en"), "audio/video-019-samsung-empire/en/voice.wav");
+    assert.equal(projectOutputDir("video-019-samsung-empire/ko", root), path.join(root, "output", "video-019-samsung-empire", "ko"));
+    assert.equal(repoRootPrefix("video-019-samsung-empire/en"), "../../../");
+
+    // Legacy flat projects keep their one-segment id and paths.
+    const flat = resolveProjectDir("video-015-en-korea-leverage-full-v2", root);
+    assert.equal(projectIdOf(flat, root), "video-015-en-korea-leverage-full-v2");
+    assert.deepEqual(parseProjectId("video-015-en-korea-leverage-full-v2"), { video: "video-015-en-korea-leverage-full-v2" });
+    assert.equal(repoRootPrefix("video-015-en-korea-leverage-full-v2"), "../../");
+
+    assert.ok(isProjectId("video-019-samsung-empire/en") && isProjectId("video-015-x"));
+    assert.ok(!isProjectId("video-019/en/extra") && !isProjectId("video-019/english") && !isProjectId("../x"));
+
+    // A new language reuses the video's number; a new video takes the next one.
+    assert.equal(highestVideoNumber(root), 19);
+    assert.equal(videoFolderForNumber(19, root), "video-019-samsung-empire");
+    assert.deepEqual(duplicateVideoNumbers(root), []);
+    fs.mkdirSync(path.join(root, "projects", "video-019-vi-world-crisis"));
+    assert.deepEqual(duplicateVideoNumbers(root), [{ number: 19, folders: ["video-019-samsung-empire", "video-019-vi-world-crisis"] }]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("output identity: a nested project owns output/<video>/<lang>/ only", () => {
+  const out = path.resolve("output");
+  assertOutputProjectIdentity(path.join(out, "video-019-x", "en", "video.mp4"), "video-019-x/en", out);
+  assert.throws(
+    () => assertOutputProjectIdentity(path.join(out, "video-019-x", "ko", "video.mp4"), "video-019-x/en", out),
+    /identity mismatch/,
+  );
+  assertOutputProjectIdentity(path.join(out, "video-015-flat", "video.mp4"), "video-015-flat", out);
 });
 
 async function runTests(): Promise<void> {

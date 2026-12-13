@@ -16,17 +16,17 @@ export interface ProjectManifest {
   qualityProfile: string;
 }
 
-export function createDefaultProjectManifest(projectId: string, language = "en"): ProjectManifest {
+export function createDefaultProjectManifest(projectId: string, language = "en", rootPrefix = "../../"): ProjectManifest {
   return {
     schemaVersion: 2,
     projectId,
     language,
     transcriptPath: "transcript.txt",
-    styleProfile: "../../config/style-profile.json",
+    styleProfile: `${rootPrefix}config/style-profile.json`,
     storyboardPath: "storyboard.json",
     timelinePath: "timeline.json",
     audioPath: "voice.wav",
     wordsPath: "words.json",
-    qualityProfile: "../../config/reference-quality.json",
+    qualityProfile: `${rootPrefix}config/reference-quality.json`,
   };
 }

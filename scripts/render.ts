@@ -20,6 +20,7 @@
 import { execFileSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
+import { isProjectId, projectIdOf, projectOutputDir, resolveProjectDir } from "../src/engine/projectPaths";
 import { loadLocalEnvironment } from "./load-env";
 import { loadTimeline } from "../src/engine/loadTimeline";
 import { printLivelinessReport } from "../src/engine/liveliness";
@@ -124,25 +125,22 @@ const valueOf = (flag: string, fallback = ""): string => String(cli.get(flag) ??
 const hasFlag = (flag: string): boolean => cli.has(flag);
 
 const projectArg = valueOf("--project");
-const projectPath = projectArg
-  ? (fs.existsSync(projectArg) || projectArg.includes("/") || projectArg.includes("\\")
-      ? projectArg
-      : path.join("projects", projectArg))
-  : "";
+const projectPath = projectArg ? resolveProjectDir(projectArg) : "";
 const timelinePath = valueOf("--timeline", projectPath ? path.join(projectPath, "timeline.json") : "");
 let selectedProjectPath: string | null = projectPath ? path.resolve(projectPath) : null;
-let selectedProjectId: string | null = projectPath ? path.basename(path.resolve(projectPath)) : null;
+let selectedProjectId: string | null = projectPath ? projectIdOf(projectPath) : null;
 
 // Derive a project id for the default output folder: from --project, or from
-// the parent directory name when --timeline points inside projects/<id>/.
+// the timeline's folder when --timeline points inside projects/<id>/ (or
+// projects/<video>/<lang>/).
 function defaultOutPath(): string {
   const id = projectPath
-    ? path.basename(projectPath)
+    ? projectIdOf(projectPath)
     : (() => {
-        const dir = path.basename(path.dirname(timelinePath));
-        return dir && dir !== "." ? dir : null;
+        const dir = path.dirname(timelinePath);
+        return dir && dir !== "." ? projectIdOf(dir) : null;
       })();
-  return id ? path.join("output", id, "video.mp4") : "output/video.mp4";
+  return id ? path.relative(process.cwd(), path.join(projectOutputDir(id), "video.mp4")) : "output/video.mp4";
 }
 
 if (!selectedProjectId) {
@@ -151,7 +149,7 @@ if (!selectedProjectId) {
     return dir && dir !== "." ? path.resolve(dir) : null;
   })();
   selectedProjectPath = inferred;
-  selectedProjectId = inferred ? path.basename(inferred) : null;
+  selectedProjectId = inferred ? projectIdOf(inferred) : null;
 }
 
 const outPath = valueOf("--out", defaultOutPath());
@@ -438,7 +436,7 @@ try {
   if (!isChunkProof) {
     if (projectPath) {
       selectedProjectPath = fs.realpathSync(path.resolve(projectPath));
-      selectedProjectId = path.basename(selectedProjectPath);
+      selectedProjectId = projectIdOf(selectedProjectPath);
       assertProjectCanonicalTimeline(selectedProjectPath, timelinePath);
     }
 
@@ -450,11 +448,14 @@ try {
       && !path.isAbsolute(relativeToProjects);
     if (underProjects) {
       const parts = relativeToProjects.split(path.sep);
-      if (parts.length !== 2 || parts[1].toLowerCase() !== "timeline.json") {
-        throw new Error(`Project renders require projects/<id>/timeline.json; got ${path.resolve(timelinePath)}.`);
+      const projectParts = parts.slice(0, -1);
+      if (parts[parts.length - 1].toLowerCase() !== "timeline.json" || !isProjectId(projectParts.join("/"))) {
+        throw new Error(
+          `Project renders require projects/<id>/timeline.json or projects/<video>/<lang>/timeline.json; got ${path.resolve(timelinePath)}.`,
+        );
       }
-      selectedProjectPath = fs.realpathSync(path.join(projectsRoot, parts[0]));
-      selectedProjectId = path.basename(selectedProjectPath);
+      selectedProjectPath = fs.realpathSync(path.join(projectsRoot, ...projectParts));
+      selectedProjectId = projectIdOf(selectedProjectPath);
       assertProjectCanonicalTimeline(selectedProjectPath, timelinePath);
     }
     const inferredDerivedRoot = !projectPath && !underProjects

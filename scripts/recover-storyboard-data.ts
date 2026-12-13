@@ -1,11 +1,12 @@
 /** Recover explicit Route-A source from a valid storyboard artifact. */
 import * as fs from "fs";
 import * as path from "path";
+import { resolveProjectDir } from "../src/engine/projectPaths";
 import { indexTranscript } from "../src/ai/transcriptCoverage";
 
 const project = process.argv[2];
 if (!project) throw new Error("Usage: ts-node scripts/recover-storyboard-data.ts <project-id>");
-const dir = path.join("projects", project);
+const dir = resolveProjectDir(project);
 const storyboard = JSON.parse(fs.readFileSync(path.join(dir, "storyboard.json"), "utf8"));
 const transcript = fs.readFileSync(path.join(dir, "transcript.txt"), "utf8");
 const words = indexTranscript(transcript);

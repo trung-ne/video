@@ -25,8 +25,9 @@ cho project không khai lean.
 
 ## Quy trình lean
 
-1. **Tạo project:** `npx ts-node scripts/new-project.ts --transcript <file> --name <slug>`
-   (tạo sẵn `script.txt` + khung `storyboard-data.ts` lean).
+1. **Tạo project:** `npx ts-node scripts/new-project.ts --transcript <file> --name <slug> --lang <lang>`
+   (video mới) hoặc `… --video <NNN> --lang <lang>` (thêm ngôn ngữ cho video đã có) — tạo sẵn
+   `script.txt` + khung `storyboard-data.ts` lean. Xem [Một video một folder](#một-video-một-folder).
 2. **Biên tập `script.txt`** — mỗi dòng một đoạn. Sửa lỗi ASR (Marin→margin,
    CPI→KOSPI, đoàn bảy→đòn bẩy), bỏ từ đệm/lặp, đưa con số sốc nhất lên làm cold
    open, không chào hỏi. Số liệu phải đúng sự thật; nghi ngờ thì viết thận trọng.
@@ -169,10 +170,32 @@ văn câu đầu. Script chặn nếu `video.mp4` lệch thời lượng với `
   `cat_sad` `cat_shrug` `cat_point_left`; vai: `cat_teacher` `cat_business`
   `cat_investor_phone|contract|panic` `cat_worker` `cat_homebuyer` `cat_debt_burden` `cat_mom` `cat_dad`…
 
+## Một video một folder
+
+Mỗi video là một folder, mỗi ngôn ngữ một folder con; **project id = `<video>/<lang>`**
+(vd `video-019-samsung-empire/ko`). Mọi chỗ ghi `<id>` dưới đây đều theo nghĩa đó:
+`projects/<id>` = `projects/video-019-samsung-empire/ko/`, tương tự `public/audio/<id>`,
+`output/<id>`, `diagnostics/<id>`.
+- Mọi ngôn ngữ của một video dùng chung số `NNN` → không còn trùng số giữa các bản dịch.
+  Thêm ngôn ngữ: `new-project.ts --video NNN --lang <lang>`, không cấp số mới.
+- Folder `<video>/` chứa thêm file nguồn chung (transcript tiếng Việt, `transcript.<lang>.txt`
+  + notes của /translate-script) cạnh các folder ngôn ngữ.
+- `npm run lean` tự lấy giọng/engine/tốc độ/`--lang` theo folder ngôn ngữ
+  ([projectPaths.ts](src/engine/projectPaths.ts) → `LANGUAGE_DEFAULTS`).
+- `storyboard-data.ts` / `shorts.ts` ở sâu 3 cấp: import `../../../src/…`.
+- Mọi script tính đường dẫn qua [projectPaths.ts](src/engine/projectPaths.ts); không tự ghép
+  `path.join("projects", id)` hay lấy id bằng `path.basename`.
+- Project phẳng cũ (`video-012`, `014`, `015`, `016` — `pm` đang trỏ tới 012/015) vẫn chạy
+  như trước. Chuyển sang layout mới: `npx ts-node scripts/migrate-project-layout.ts
+  --move <id cũ>=<video>/<lang> [--source <folder nguồn>=<video>] [--apply]` (mặc định chỉ in
+  kế hoạch; `--apply` chuyển project/audio/output/diagnostics, sửa import và compile lại
+  timeline từ cache, không chạy lại TTS; MP4 cũ cần render lại trước khi `publish`).
+
 ## Cấu trúc & lệnh
 
 ```
-projects/<id>/   transcript.txt  script.txt  storyboard-data.ts   ← nguồn
+projects/<video>/        transcript.txt (nguồn tiếng Việt)  transcript.<lang>.txt + .notes.md
+projects/<id>/   transcript.txt  script.txt  storyboard-data.ts   ← nguồn  (<id> = <video>/<lang>)
                  storyboard.json tts_scenes.json durations.json words.json alignment.json timeline.json ← sinh ra
 public/audio/<id>/  sceneNN.wav voice.wav                          ← sinh ra
 diagnostics/<id>/contact/   contact sheet (review, không publish)

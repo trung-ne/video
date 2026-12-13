@@ -1,14 +1,20 @@
 /**
  * new-project.ts — Tạo folder project mới với structure chuẩn
- * npx ts-node scripts/new-project.ts --idea "Chủ đề video"
- * npx ts-node scripts/new-project.ts --transcript "path/to/file.txt"
- * npx ts-node scripts/new-project.ts --url "https://youtube.com/watch?v=..."
+ *
+ * Một video = một folder, mỗi ngôn ngữ một folder con: projects/<video>/<lang>/.
+ *   Video mới:         --name <slug> --lang <vi|en|ko|ja|de…> (--transcript … | --idea … | --url …)
+ *                      → projects/video-NNN-<slug>/<lang>/  (NNN = số lớn nhất + 1)
+ *   Thêm ngôn ngữ:     --video <video-NNN-slug | NNN> --lang <lang> --transcript …
+ *                      → projects/video-NNN-slug/<lang>/    (dùng lại số của video, không cấp số mới)
  */
 
 import * as fs from "fs";
 import * as path from "path";
 import { execSync } from "child_process";
 import { createDefaultProjectManifest } from "../src/types/project";
+import {
+  duplicateVideoNumbers, highestVideoNumber, repoRootPrefix, videoFolderForNumber,
+} from "../src/engine/projectPaths";
 
 const args = process.argv.slice(2);
 function getArg(flag: string) { const i = args.indexOf(flag); return i !== -1 ? args[i + 1] : undefined; }
@@ -17,6 +23,8 @@ const idea = getArg("--idea");
 const transcript = getArg("--transcript");
 const url = getArg("--url");
 const nameInput = getArg("--name");
+const videoInput = getArg("--video");
+const langInput = getArg("--lang");
 const auto = args.includes("--auto");
 if (auto) {
   console.error("\n❌ --auto is locked because it invoked Route B.");
@@ -33,23 +41,36 @@ if (!fs.existsSync(projectsDir)) {
 }
 
 // Generate folder name & ID
-function generateFolderName(): string {
-  const existingNumbers = fs.readdirSync(projectsDir)
-    .map((name) => Number(/^video-(\d+)/.exec(name)?.[1] ?? 0))
-    .filter((number) => Number.isFinite(number));
-  const videoNum = String(Math.max(0, ...existingNumbers) + 1).padStart(3, "0");
-  const slug = nameInput
-    ? nameInput.toLowerCase().replace(/[^a-z0-9]+/g, "-")
-    : (idea || "untitled")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .slice(0, 30);
+if (!langInput || !/^[a-z]{2}$/.test(langInput)) {
+  console.error("❌ --lang <vi|en|ko|ja|de…> is required: projects live in projects/<video>/<lang>/.");
+  process.exit(1);
+}
+
+function videoFolder(): string {
+  if (videoInput) {
+    const asNumber = /^(?:video-)?(\d+)$/.exec(videoInput);
+    const existing = asNumber
+      ? videoFolderForNumber(Number(asNumber[1]))
+      : fs.existsSync(path.join(projectsDir, videoInput)) ? videoInput : undefined;
+    if (!existing) {
+      console.error(`❌ No video folder ${videoInput} in projects/. Omit --video to start a new video.`);
+      process.exit(1);
+    }
+    return existing;
+  }
+  const videoNum = String(highestVideoNumber() + 1).padStart(3, "0");
+  const slug = (nameInput || idea || "untitled")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
   return `video-${videoNum}-${slug}`;
 }
 
-const folderName = generateFolderName();
-const projectPath = path.join(projectsDir, folderName);
-const videoId = folderName;
+const folderName = videoFolder();
+const videoId = `${folderName}/${langInput}`;
+const projectPath = path.join(projectsDir, folderName, langInput);
+const rootPrefix = repoRootPrefix(videoId);
 
 console.log(`\n🎬 Creating project: ${folderName}\n`);
 
@@ -66,6 +87,8 @@ console.log(`✓ Created folder: ${projectPath}`);
 const metadata = {
   id: videoId,
   name: folderName.replace(/^video-\d+-/, ""),
+  video: folderName,
+  language: langInput,
   idea: idea || null,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
@@ -85,7 +108,7 @@ fs.writeFileSync(path.join(projectPath, "metadata.json"), JSON.stringify(metadat
 console.log("✓ Created metadata.json");
 fs.writeFileSync(
   path.join(projectPath, "project.json"),
-  `${JSON.stringify(createDefaultProjectManifest(videoId), null, 2)}\n`,
+  `${JSON.stringify(createDefaultProjectManifest(videoId, langInput, rootPrefix), null, 2)}\n`,
   "utf8",
 );
 console.log("✓ Created project.json");
@@ -161,8 +184,8 @@ const storyboardSource = path.join(projectPath, "storyboard-data.ts");
 if (!fs.existsSync(storyboardSource)) {
   fs.writeFileSync(storyboardSource, [
     `// Lean profile: narration comes from script.txt; one scene = one whole idea.`,
-    `// Guide: CLAUDE.md "Viết storyboard"; example: projects/video-011-lean-han-quoc/storyboard-data.ts`,
-    `import type { LeanAuthoredScene } from "../../src/types/storyboard";`,
+    `// Guide: CLAUDE.md "Viết storyboard"; example: projects/video-015-en-korea-leverage-full-v2/storyboard-data.ts`,
+    `import type { LeanAuthoredScene } from "${rootPrefix}src/types/storyboard";`,
     ``,
     `export const QUALITY_PROFILE = "lean";`,
     `export const VISUAL_STYLE = "icon";`,
@@ -186,7 +209,10 @@ fs.writeFileSync(path.join(projectPath, ".gitkeep"), "");
 // Update metadata
 fs.writeFileSync(path.join(projectPath, "metadata.json"), JSON.stringify(metadata, null, 2));
 
-console.log(`\n✅ Project created: ${projectPath} (lean profile)`);
+console.log(`\n✅ Project created: ${projectPath} (lean profile, id ${videoId})`);
+for (const dup of duplicateVideoNumbers()) {
+  console.warn(`⚠️  video number ${dup.number} is used by several folders: ${dup.folders.join(", ")} — run scripts/migrate-project-layout.ts`);
+}
 console.log(`\n🚀 Next steps (CLAUDE.md → Quy trình lean):`);
 if (!transcript && !url && idea) {
   console.log(`   1. Write the narration: ${projectPath}/script.txt (from idea.txt)`);
@@ -196,4 +222,5 @@ if (!transcript && !url && idea) {
 console.log(`   2. Author ${projectPath}/storyboard-data.ts — one scene per whole idea`);
 console.log(`   3. npm run lean -- --project ${videoId}      (build → TTS → align → compile → contact sheet)`);
 console.log(`   4. Review diagnostics/${videoId}/contact/sheet-*.png, fix, re-run with --from build`);
+console.log(`   (voice, engine and --lang default from the ${langInput}/ folder)`);
 console.log(`   5. npm run render -- --project ${videoId}`);

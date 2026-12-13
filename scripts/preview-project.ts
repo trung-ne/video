@@ -1,6 +1,7 @@
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
+import { resolveProjectDir } from "../src/engine/projectPaths";
 import { spawnSync } from "child_process";
 import { loadTimeline } from "../src/engine/loadTimeline";
 import { checkTimingProvenance, formatTimingIssues } from "../src/engine/timingIntegrity";
@@ -13,9 +14,7 @@ const args = process.argv.slice(2);
 const index = args.indexOf("--project");
 const projectArg = index >= 0 ? args[index + 1] : undefined;
 if (!projectArg) throw new Error("Usage: npx ts-node scripts/preview-project.ts --project <id-or-path>");
-const projectPath = fs.existsSync(projectArg) || projectArg.includes("/") || projectArg.includes("\\")
-  ? projectArg
-  : path.join("projects", projectArg);
+const projectPath = resolveProjectDir(projectArg);
 const measuredTimelinePath = path.join(projectPath, "timeline.json");
 const estimatedTimelinePath = path.join(projectPath, "timeline.estimated.json");
 const timelinePath = fs.existsSync(measuredTimelinePath)

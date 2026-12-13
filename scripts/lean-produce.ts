@@ -33,6 +33,9 @@
 import { spawnSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
+import {
+  LANGUAGE_DEFAULTS, parseProjectId, projectAudioDir, projectAudioRef, projectDiagnosticsDir, projectIdOf, resolveProjectDir,
+} from "../src/engine/projectPaths";
 
 const STAGES = ["build", "tts", "align", "compile", "contact"] as const;
 
@@ -75,9 +78,14 @@ function must(label: string, cmd: string, args: string[], env?: NodeJS.ProcessEn
 }
 
 function main(): void {
-  const project = arg("--project");
-  if (!project) throw new Error("--project <id> required");
-  const dir = path.join("projects", project);
+  const projectArg = arg("--project");
+  if (!projectArg) throw new Error("--project <id> required");
+  const dir = resolveProjectDir(projectArg);
+  const project = projectIdOf(dir);
+  // Nested projects (projects/<video>/<lang>/) know their language: voice, engine,
+  // speed and the alignment/font language default from it, so a wrong --lang
+  // can no longer slip in. Explicit flags still win.
+  const langDefaults = LANGUAGE_DEFAULTS[parseProjectId(project).lang ?? ""];
   const source = path.join(dir, "storyboard-data.ts");
   if (!fs.existsSync(source)) throw new Error(`${source} not found`);
   if (!/export\s+const\s+QUALITY_PROFILE\s*=\s*["']lean["']/.test(fs.readFileSync(source, "utf8"))) {
@@ -87,18 +95,22 @@ function main(): void {
   const from = STAGES.indexOf(stageArg("--from", "build"));
   const to = STAGES.indexOf(stageArg("--to", "contact"));
   const want = (s: Stage) => STAGES.indexOf(s) >= from && STAGES.indexOf(s) <= to;
-  const engine = arg("--engine") ?? "edge";
+  const engine = arg("--engine") ?? (arg("--voice") ? "edge" : langDefaults?.engine ?? "edge");
   if (engine !== "edge" && engine !== "kokoro") throw new Error("--engine must be edge or kokoro");
-  const voice = arg("--voice") ?? (engine === "kokoro" ? "am_echo" : "vi-VN-NamMinhNeural");
-  const lang = arg("--lang") ?? (engine === "kokoro" ? KOKORO_WHISPER_LANG[voice[0]] ?? "en" : "vi");
+  const voice = arg("--voice")
+    ?? (langDefaults && langDefaults.engine === engine ? langDefaults.voice : undefined)
+    ?? (engine === "kokoro" ? "am_echo" : "vi-VN-NamMinhNeural");
+  const lang = arg("--lang") ?? parseProjectId(project).lang
+    ?? (engine === "kokoro" ? KOKORO_WHISPER_LANG[voice[0]] ?? "en" : "vi");
   const retries = Math.max(1, Number(arg("--tts-retries") ?? 6));
-  const speed = Number(arg("--speed") ?? 1);
+  const speed = Number(arg("--speed") ?? (langDefaults && langDefaults.engine === engine && !arg("--voice") ? langDefaults.speed : 1));
   if (!Number.isFinite(speed) || speed < 0.5 || speed > 2) throw new Error("--speed must be between 0.5 and 2");
   const edgeRatePct = Math.round((speed - 1) * 100);
   const edgeRate = `${edgeRatePct >= 0 ? "+" : ""}${edgeRatePct}%`;
   const utf8 = { PYTHONIOENCODING: "utf-8", PYTHONUTF8: "1" };
   const storyboard = path.join(dir, "storyboard.json");
-  const audioDir = path.join("public", "audio", project);
+  const audioDir = path.relative(process.cwd(), projectAudioDir(project));
+  console.log(`project ${project} · ${engine} ${voice} · lang ${lang} · speed ${speed}`);
   const t0 = Date.now();
 
   if (want("build")) {
@@ -173,7 +185,7 @@ function main(): void {
       "--durations", path.join(dir, "durations.json"),
       "--words", path.join(dir, "words.json"),
       "--alignment", path.join(dir, "alignment.json"),
-      "--audio", `audio/${project}/voice.wav`,
+      "--audio", projectAudioRef(project),
     ]);
   }
 
@@ -183,7 +195,7 @@ function main(): void {
 
   console.log(`\n✅ lean run done in ${((Date.now() - t0) / 60000).toFixed(1)} min.`);
   if (to >= STAGES.indexOf("contact")) {
-    console.log(`Next: review diagnostics/${project}/contact/sheet-*.png, fix storyboard-data.ts,`);
+    console.log(`Next: review ${path.relative(process.cwd(), projectDiagnosticsDir(project))}/contact/sheet-*.png, fix storyboard-data.ts,`);
     console.log(`      re-run with --from build (TTS/alignment caches are reused), then`);
     console.log(`      npm run render -- --project ${project}`);
   }

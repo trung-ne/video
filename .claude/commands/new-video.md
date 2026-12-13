@@ -16,16 +16,21 @@ Xác định ngôn ngữ của kịch bản trước khi làm. File `<tên>.<lan
 [/translate-script](translate-script.md) tạo ra là bản en/ko/ja/de đã biên tập; đọc kèm
 `<tên>.<lang>.notes.md` và style guide [docs/translation/<lang>.md](../../docs/translation/README.md).
 
-| lang | Cờ cho `npm run lean` | Slug |
-|---|---|---|
-| vi | (mặc định) | `<chủ đề>` |
-| en | `--engine kokoro --voice am_echo --lang en --speed 1.15` | `en-<chủ đề>` |
-| ko | `--voice ko-KR-InJoonNeural --lang ko` | `ko-<chủ đề>` |
-| ja | `--voice ja-JP-KeitaNeural --lang ja` | `ja-<chủ đề>` |
-| de | `--voice de-DE-ConradNeural --lang de` | `de-<chủ đề>` |
+Một video = một folder, mỗi ngôn ngữ một folder con: project id là `<video>/<lang>`
+(vd `video-019-samsung-empire/ko`). `npm run lean` tự lấy giọng, engine, tốc độ và `--lang`
+theo folder ngôn ngữ — không cần truyền cờ:
 
-`--lang` sai là sai alignment và sai font (chữ Nhật rơi về font Trung) — luôn truyền khi
-không phải tiếng Việt, kể cả khi chạy lại `--from …`.
+| lang | Mặc định theo folder (`src/engine/projectPaths.ts`) |
+|---|---|
+| vi | Edge `vi-VN-NamMinhNeural` |
+| en | Kokoro `am_echo`, `--speed 1.15` |
+| ko | Edge `ko-KR-InJoonNeural` |
+| ja | Edge `ja-JP-KeitaNeural`, `--speed 1.1` |
+| de | Edge `de-DE-ConradNeural`, `--speed 1.15` |
+
+Chỉ truyền `--voice/--engine/--speed` khi muốn đổi giọng. Project cũ dạng phẳng
+(`video-015-…`) không có folder ngôn ngữ → vẫn phải truyền `--lang` + giọng như trước;
+`--lang` sai là sai alignment và sai font (chữ Nhật rơi về font Trung).
 
 `--speed` (hệ số tốc độ đọc, cả Kokoro lẫn Edge) nằm trong khoá cache TTS: chạy lại
 `--from tts|align|…` phải truyền đúng giá trị cũ, không thì TTS đọc lại toàn bộ ở tốc độ khác.
@@ -34,8 +39,12 @@ Kokoro 1.0 chỉ ~146 từ/phút — chậm với video giải thích tiếng An
 ## Các bước
 
 1. **Project:** nếu đầu vào là file transcript →
-   `npx ts-node scripts/new-project.ts --transcript <file> --name <slug>`
-   (tạo `script.txt` + khung `storyboard-data.ts` lean). Nếu là project id → dùng luôn.
+   - video mới: `npx ts-node scripts/new-project.ts --transcript <file> --name <slug> --lang <lang>`
+     → `projects/video-NNN-<slug>/<lang>/` (slug không chứa mã ngôn ngữ);
+   - ngôn ngữ mới của video đã có (vd file `projects/video-019-samsung-empire/transcript.ko.txt`
+     do `/translate-script` tạo): `npx ts-node scripts/new-project.ts --transcript <file> --video 019 --lang ko`
+     → `projects/video-019-samsung-empire/ko/` — dùng lại số của video, **không** cấp số mới.
+   Script tạo `script.txt` + khung `storyboard-data.ts` lean. Nếu là project id → dùng luôn.
    File từ `/translate-script`: chép thêm `.notes.md` vào project thành
    `translation-notes.<lang>.md`.
 2. **Biên tập `projects/<id>/script.txt`:** sửa lỗi ASR, bỏ từ đệm, cold open bằng con số/

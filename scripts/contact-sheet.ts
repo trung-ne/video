@@ -16,6 +16,7 @@
 import { execFileSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
+import { projectDiagnosticsDir, projectIdOf, resolveProjectDir } from "../src/engine/projectPaths";
 import { loadTimeline } from "../src/engine/loadTimeline";
 import { createLinkedPublic, removeLinkedPublic } from "./linked-public";
 
@@ -55,10 +56,11 @@ function pickFrames(start: number, dur: number, n: number): number[] {
 async function main() {
   const t0 = Date.now();
   const project = arg("--project");
-  const timelinePath = path.resolve(arg("--timeline") ?? (project ? `projects/${project}/timeline.json` : ""));
   if (!project && !arg("--timeline")) throw new Error("--project <id> or --timeline <path> required");
-  const id = project ?? path.basename(path.dirname(timelinePath));
-  const outDir = path.resolve(arg("--out") ?? path.join("diagnostics", id, "contact"));
+  const projectDir = project ? resolveProjectDir(project) : undefined;
+  const timelinePath = path.resolve(arg("--timeline") ?? path.join(projectDir!, "timeline.json"));
+  const id = projectIdOf(projectDir ?? path.dirname(timelinePath));
+  const outDir = path.resolve(arg("--out") ?? path.join(projectDiagnosticsDir(id), "contact"));
   const perScene = Math.max(1, Number(arg("--per-scene") ?? 2));
   const cols = Math.max(1, Number(arg("--cols") ?? 3));
   const perSheet = Math.max(1, Number(arg("--scenes-per-sheet") ?? 6));

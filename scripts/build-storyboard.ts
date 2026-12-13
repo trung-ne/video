@@ -16,6 +16,7 @@
  */
 import * as fs from "fs";
 import * as path from "path";
+import { resolveProjectDir } from "../src/engine/projectPaths";
 import { indexTranscript, makeSourceRange, sourceExcerpt, checksumText } from "../src/ai/transcriptCoverage";
 import {
   getGrammarDefinition, isKnownGrammar, knownGrammarIds, missingRequiredSlots,
@@ -76,9 +77,7 @@ if (!projectArg) {
   console.error("❌ Cần --project <id-or-path> (folder chứa transcript.txt + storyboard-data.ts)");
   process.exit(1);
 }
-const projectDir = fs.existsSync(projectArg) || projectArg.includes("/") || projectArg.includes("\\")
-  ? projectArg
-  : path.join("projects", projectArg);
+const projectDir = resolveProjectDir(projectArg);
 
 const dataPath = getArg("--data", path.join(projectDir, "storyboard-data.ts"))!;
 // Lean projects narrate an edited script (script.txt: ASR errors fixed,

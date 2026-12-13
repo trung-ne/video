@@ -10,6 +10,7 @@
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
+import { projectIdOf, projectOutputDir, resolveProjectDir } from "../src/engine/projectPaths";
 import { spawnSync } from "child_process";
 import {
   planShorts,
@@ -152,12 +153,13 @@ function renderShort(plan: ShortPlan, video: string, outDir: string, lang?: stri
 }
 
 function main() {
-  const project = arg("project");
-  if (!project) {
+  const projectArg = arg("project");
+  if (!projectArg) {
     console.error("Usage: npm run shorts -- --project <id> [--list] [--only a,b]");
     process.exit(1);
   }
-  const projectDir = path.join(ROOT, "projects", project);
+  const projectDir = resolveProjectDir(projectArg, ROOT);
+  const project = projectIdOf(projectDir, ROOT);
   const timelinePath = path.join(projectDir, "timeline.json");
   if (!fs.existsSync(timelinePath)) {
     throw new Error(`${timelinePath} not found — run npm run lean first.`);
@@ -187,7 +189,7 @@ function main() {
     throw new Error(`${shortsFile} must export a non-empty SHORTS array.`);
   }
 
-  const video = path.join(ROOT, "output", project, "video.mp4");
+  const video = path.join(projectOutputDir(project, ROOT), "video.mp4");
   if (!fs.existsSync(video)) {
     throw new Error(`${video} not found — render the long video first.`);
   }
@@ -214,7 +216,7 @@ function main() {
   }
 
   const lang = timelineLanguage(timeline);
-  const outDir = path.join(ROOT, "output", project, "shorts");
+  const outDir = path.join(projectOutputDir(project, ROOT), "shorts");
   fs.mkdirSync(outDir, { recursive: true });
   for (const plan of plans) {
     for (const warning of plan.warnings) console.warn(`⚠️  ${warning}`);
