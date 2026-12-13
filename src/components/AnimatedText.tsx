@@ -253,7 +253,9 @@ export const AnimatedText: React.FC<Props> = ({
             WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
-            wordBreak: "normal",
+            // Korean breaks only at spaces ("못했/죠" mid-word wraps read as
+            // typos); Japanese/Chinese have no spaces and must keep "normal".
+            wordBreak: /\p{Script=Hangul}/u.test(text.content) ? "keep-all" : "normal",
             overflowWrap: "break-word",
           }}
         >

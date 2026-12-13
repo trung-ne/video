@@ -7,7 +7,7 @@ import { indexTranscript, makeSourceRange, validateStoryboardCoverage, checksumJ
 import { Storyboard } from "../src/types/storyboard";
 import { resolveAssetRequest, resolveAssetRequests } from "../src/engine/assetResolver";
 import { AssetManifest } from "../src/types/assets";
-import { compileStoryboard } from "../src/engine/storyboardCompiler";
+import { compileStoryboard, subtitleMayBreakBefore } from "../src/engine/storyboardCompiler";
 import { assertStyleInventory, assertTimelineAssetStyle, requestedAssetStyle, styleManifestHash } from "../src/engine/assetStyle";
 import {
   measureTeachingTextCoverage,
@@ -4793,6 +4793,15 @@ test("sound-effect cues: whoosh on cuts, pop on beats, none on a carried BUILD_U
     { frame: 420, kind: "pop" },
     { frame: 630, kind: "pop" },       // carried canvas: no whoosh at 600, only its reveal
   ]);
+});
+
+test("Korean subtitle cues never end right before a counter or unit word", () => {
+  for (const word of ["번", "달러에", "배", "명이", "퍼센트", "개"]) {
+    assert.equal(subtitleMayBreakBefore(word), false, word);
+  }
+  for (const word of ["번역", "배열이", "명심할게요.", "개발비를", "달러화", "반복해서", "money", "18%"]) {
+    assert.equal(subtitleMayBreakBefore(word), true, word);
+  }
 });
 
 async function runTests(): Promise<void> {

@@ -229,6 +229,14 @@ function importanceToEmphasis(imp: number): { animation: "pulse" | "shake" | "bo
   return { animation: "bounce", duration: 20 };
 }
 
+// Korean counters/units ("수조 번", "70억 달러", "세 배") belong to the number
+// before them: a cue must not end right before one, or the viewer reads
+// "약 70억" and then "달러에 사들이기로…" as two separate captions.
+const KOREAN_UNIT_WORD = /^(번|개|명|배|달러|원|엔|년|분기|장|퍼센트)(?![\p{Script=Hangul}])|^(번|개|명|배|달러|원|년|장)(에|을|를|이|가|은|는|의|도|만|씩|째|으로|로)/u;
+export function subtitleMayBreakBefore(word: string): boolean {
+  return !KOREAN_UNIT_WORD.test(word);
+}
+
 function buildSubtitleCues(
   brief: SceneBrief,
   timing: SceneTiming,
@@ -265,7 +273,8 @@ function buildSubtitleCues(
       (current.words.length ? current : groups[groups.length - 1] ?? current).words.push(word.text);
       continue;
     }
-    if (current.tokens && (current.tokens >= 9 || textOf([...current.words, word.text]).length > 84)) {
+    if (current.tokens && (current.tokens >= 9 || textOf([...current.words, word.text]).length > 84)
+        && subtitleMayBreakBefore(word.text)) {
       groups.push(current);
       current = { words: [], tokens: 0 };
     }

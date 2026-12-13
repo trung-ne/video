@@ -167,21 +167,24 @@ function tokenize(text: string, perCharacter: boolean): Token[] {
  * Greedy wrap for the hook/CTA. drawtext cannot wrap, so lines are pre-split;
  * `maxChars` is a width budget in bold-Segoe characters (CJK glyphs count 2).
  * `perCharacter` (ja/zh, written without spaces) allows a break between any
- * two characters, honouring basic kinsoku rules.
+ * two characters, honouring basic kinsoku rules. An explicit "\n" in the text
+ * forces a break there (for ja/zh hooks where greedy breaking would split a phrase).
  */
 export function wrapText(text: string, maxChars: number, maxLines: number, perCharacter = false): string[] {
   const lines: string[] = [];
-  let line = "";
-  for (const tok of tokenize(text, perCharacter)) {
-    const next = line ? `${line}${tok.space ? " " : ""}${tok.text}` : tok.text;
-    if (textUnits(next) <= maxChars || !line) {
-      line = next;
-    } else {
-      lines.push(line);
-      line = tok.text;
+  for (const segment of text.split("\n")) {
+    let line = "";
+    for (const tok of tokenize(segment, perCharacter)) {
+      const next = line ? `${line}${tok.space ? " " : ""}${tok.text}` : tok.text;
+      if (textUnits(next) <= maxChars || !line) {
+        line = next;
+      } else {
+        lines.push(line);
+        line = tok.text;
+      }
     }
+    if (line) lines.push(line);
   }
-  if (line) lines.push(line);
   if (lines.length > maxLines) {
     throw new Error(`"${text}" needs ${lines.length} lines at this size; shorten it to fit ${maxLines}.`);
   }

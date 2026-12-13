@@ -16,7 +16,32 @@ from scripts.align_words import (
     attach_transcript_indices,
     attach_canonical_scene_indices,
     constrain_words_to_measured_scenes,
+    is_unspaced_cjk,
+    cjk_char_matches,
 )
+
+
+class CjkCharAlignmentTests(unittest.TestCase):
+    def test_detects_unspaced_japanese_but_not_korean_or_english(self):
+        self.assertTrue(is_unspaced_cjk([{"word": "サムスンは"}, {"word": "一四半期で"}]))
+        self.assertFalse(is_unspaced_cjk([{"word": "삼성은"}, {"word": "한"}, {"word": "분기에"}]))
+        self.assertFalse(is_unspaced_cjk([{"word": "Samsung"}, {"word": "made"}]))
+
+    def test_long_japanese_runs_take_times_from_real_whisper_pieces(self):
+        expected = [{"word": "サムスンは"}, {"word": "一四半期で"}, {"word": "まったく別の話"}]
+        aligned = [
+            {"word": "サム", "startSec": 0.0, "endSec": 0.3, "confidence": 0.9},
+            {"word": "スンは", "startSec": 0.3, "endSec": 0.7, "confidence": 0.8},
+            {"word": "一四", "startSec": 0.8, "endSec": 1.1, "confidence": 0.9},
+            {"word": "半期で", "startSec": 1.1, "endSec": 1.6, "confidence": 0.9},
+            {"word": "雑音", "startSec": 1.7, "endSec": 2.0, "confidence": 0.5},
+        ]
+        matches = cjk_char_matches(expected, aligned)
+        self.assertEqual(matches[0][0]["startSec"], 0.0)
+        self.assertEqual(matches[0][0]["endSec"], 0.7)
+        self.assertEqual((matches[1][0]["startSec"], matches[1][0]["endSec"]), (0.8, 1.6))
+        # A run Whisper never heard stays unmatched (interpolated later), never invented.
+        self.assertNotIn(2, matches)
 
 
 class AlignmentIndexTests(unittest.TestCase):

@@ -215,6 +215,73 @@ def fuzzy_monotonic_matches(expected, aligned):
     return matches
 
 
+CJK_SCRIPT = re.compile(r"[぀-ヿ㐀-䶿一-鿿가-힯豈-﫿]")
+CJK_MIN_CHAR_SHARE = 0.5
+
+
+def is_unspaced_cjk(tokens):
+    """True when the canonical narration is written without word spaces (ja/zh).
+
+    `transcript_words` splits on `\\w+`, so a Japanese or Chinese sentence becomes
+    one token per run between punctuation marks, while Whisper returns short
+    word pieces. One-to-one token matching then fails for most of the script.
+    Korean is spaced, so it keeps the word-level path.
+    """
+    text = "".join(token["word"] for token in tokens)
+    if not text:
+        return False
+    cjk = sum(1 for ch in text if CJK_SCRIPT.match(ch) and not ("가" <= ch <= "힯"))
+    return cjk / len(text) >= 0.3
+
+
+def char_key(value):
+    return "".join(ch for ch in unicodedata.normalize("NFKC", value or "").lower() if ch.isalnum())
+
+
+def cjk_char_matches(expected, aligned):
+    """Match canonical CJK runs to Whisper words through a character alignment.
+
+    Every returned timestamp comes from real Whisper words: a canonical run is
+    matched only when at least half of its characters align with ASR characters,
+    and its interval spans the first to the last Whisper word those characters
+    fall in. Runs below that share stay unmatched and are interpolated, exactly
+    like the word-level path, so measured coverage is never inflated.
+    """
+    canonical_chars, canonical_owner = [], []
+    for index, token in enumerate(expected):
+        for ch in char_key(token["word"]):
+            canonical_chars.append(ch)
+            canonical_owner.append(index)
+    observed_chars, observed_owner = [], []
+    for index, item in enumerate(aligned):
+        for ch in char_key(item.get("word")):
+            observed_chars.append(ch)
+            observed_owner.append(index)
+    matcher = SequenceMatcher(None, "".join(canonical_chars), "".join(observed_chars), autojunk=False)
+    hits = {}
+    for block in matcher.get_matching_blocks():
+        for offset in range(block.size):
+            hits.setdefault(canonical_owner[block.a + offset], []).append(observed_owner[block.b + offset])
+    matches = {}
+    previous_end = -1.0
+    for index, token in enumerate(expected):
+        total = len(char_key(token["word"]))
+        owners = hits.get(index, [])
+        if not total or len(owners) / total < CJK_MIN_CHAR_SHARE:
+            continue
+        first, last = aligned[min(owners)], aligned[max(owners)]
+        start, end = float(first["startSec"]), float(last["endSec"])
+        if end <= start or start < previous_end - 0.05:
+            continue
+        confidences = [float(aligned[i].get("confidence") or 0.0) for i in range(min(owners), max(owners) + 1)]
+        matches[index] = ({
+            "startSec": round(start, 3), "endSec": round(end, 3),
+            "confidence": round(sum(confidences) / len(confidences), 3),
+        }, round(len(owners) / total, 3))
+        previous_end = end
+    return matches
+
+
 def canonical_tts_tokens(scenes):
     """Return the exact tokens spoken by TTS, retaining scene-local identity."""
     tokens = []
@@ -300,11 +367,18 @@ def attach_canonical_scene_indices(aligned, scenes):
     # Faster-Whisper occasionally returns a zero-width word timestamp. It is
     # not measured alignment evidence, so leave that canonical token unmatched
     # and generate an explicitly marked interpolated in-scene interval below.
-    canonical_matches = {
-        canonical_index: (aligned[aligned_index], similarity)
-        for canonical_index, (aligned_index, similarity) in fuzzy_monotonic_matches(expected, aligned).items()
-        if has_positive_word_duration(aligned[aligned_index])
-    }
+    if is_unspaced_cjk(expected):
+        canonical_matches = {
+            canonical_index: (observed, similarity)
+            for canonical_index, (observed, similarity) in cjk_char_matches(expected, aligned).items()
+            if has_positive_word_duration(observed)
+        }
+    else:
+        canonical_matches = {
+            canonical_index: (aligned[aligned_index], similarity)
+            for canonical_index, (aligned_index, similarity) in fuzzy_monotonic_matches(expected, aligned).items()
+            if has_positive_word_duration(aligned[aligned_index])
+        }
     matched = len(canonical_matches)
 
     # Whisper is an ASR model, not a Vietnamese forced aligner. It can omit a
