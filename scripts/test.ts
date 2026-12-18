@@ -11,7 +11,7 @@ import {
 } from "../src/engine/projectPaths";
 import { resolveAssetRequest, resolveAssetRequests } from "../src/engine/assetResolver";
 import { AssetManifest } from "../src/types/assets";
-import { compileStoryboard, subtitleMayBreakBefore } from "../src/engine/storyboardCompiler";
+import { compileStoryboard, subtitleMayBreakBefore, splitCjkClauses, joinSubtitleWords } from "../src/engine/storyboardCompiler";
 import { assertStyleInventory, assertTimelineAssetStyle, requestedAssetStyle, styleManifestHash } from "../src/engine/assetStyle";
 import {
   measureTeachingTextCoverage,
@@ -4806,6 +4806,14 @@ test("Korean subtitle cues never end right before a counter or unit word", () =>
   for (const word of ["번역", "배열이", "명심할게요.", "개발비를", "달러화", "반복해서", "money", "18%"]) {
     assert.equal(subtitleMayBreakBefore(word), true, word);
   }
+});
+
+test("Japanese subtitle cues split at clause punctuation and rejoin without spaces", () => {
+  const parts = splitCjkClauses(["三国志の時代、劉備は蜀を建て、曹操は魏を守った。", "Next one"]);
+  assert.deepStrictEqual(parts, ["三国志の時代、", "劉備は蜀を建て、", "曹操は魏を守った。", "Next one"]);
+  assert.equal(joinSubtitleWords(parts.slice(0, 3)), "三国志の時代、劉備は蜀を建て、曹操は魏を守った。");
+  assert.equal(joinSubtitleWords(["Hello", "world"]), "Hello world");
+  assert.deepStrictEqual(splitCjkClauses(["plain, english."]), ["plain, english."]);
 });
 
 test("nested projects: one video folder, one sub-folder per language", () => {

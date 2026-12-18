@@ -237,6 +237,23 @@ export function subtitleMayBreakBefore(word: string): boolean {
   return !KOREAN_UNIT_WORD.test(word);
 }
 
+// Japanese/Chinese narration has no spaces: split each space-delimited word at
+// clause punctuation (kept attached to the clause it ends) so cues can break there.
+export function splitCjkClauses(words: string[]): string[] {
+  return words.flatMap((word) =>
+    /[、。！？，]/u.test(word)
+      ? word.match(/[^、。！？，]+[、。！？，]*[」』）)"”]*|[、。！？，]+[」』）)"”]*/gu) ?? [word]
+      : [word]);
+}
+const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+export function joinSubtitleWords(words: string[]): string {
+  return words.reduce((out, word) => {
+    if (!out) return word;
+    const glue = /[、。！？，」』）]$/u.test(out) || (CJK_CHAR.test(out.slice(-1)) && CJK_CHAR.test(word[0] ?? ""));
+    return out + (glue ? "" : " ") + word;
+  }, "");
+}
+
 function buildSubtitleCues(
   brief: SceneBrief,
   timing: SceneTiming,
@@ -259,11 +276,15 @@ function buildSubtitleCues(
   // written: "18%" must not display as "18". Each whitespace-delimited display
   // word carries the canonical tokens it contains; punctuation-only words ride
   // along with their neighbour.
-  const display = brief.narration.split(/\s+/).filter(Boolean)
+  const display = splitCjkClauses(brief.narration.split(/\s+/).filter(Boolean))
     .map((text) => ({ text, tokens: canonicalNarrationTokens(text).length }));
   type Group = { words: string[]; tokens: number };
-  const sentenceEnd = (word: string) => /[.?!…]["”')]*$/u.test(word);
-  const textOf = (words: string[]) => words.join(" ");
+  const sentenceEnd = (word: string) => /[.?!…。！？]["”')」』）]*$/u.test(word);
+  const textOf = joinSubtitleWords;
+  // CJK scripts have no spaces, so 84 characters is several lines of reading.
+  const hasCjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(brief.narration);
+  const maxChars = hasCjk ? 30 : 84;
+  const maxMerged = hasCjk ? 36 : 90;
   // 1. Phrase groups: never run across a sentence end ("nữa Thay"), prefer a
   //    comma once a group has some substance, cap at 9 tokens / 84 chars.
   const groups: Group[] = [];
@@ -273,14 +294,14 @@ function buildSubtitleCues(
       (current.words.length ? current : groups[groups.length - 1] ?? current).words.push(word.text);
       continue;
     }
-    if (current.tokens && (current.tokens >= 9 || textOf([...current.words, word.text]).length > 84)
+    if (current.tokens && (current.tokens >= 9 || textOf([...current.words, word.text]).length > maxChars)
         && subtitleMayBreakBefore(word.text)) {
       groups.push(current);
       current = { words: [], tokens: 0 };
     }
     current.words.push(word.text);
     current.tokens += word.tokens;
-    if (sentenceEnd(word.text) || (/[,;:]$/u.test(word.text) && current.tokens >= 4)) {
+    if (sentenceEnd(word.text) || (/[,;:、，]$/u.test(word.text) && current.tokens >= (hasCjk ? 1 : 4))) {
       groups.push(current);
       current = { words: [], tokens: 0 };
     }
@@ -294,10 +315,10 @@ function buildSubtitleCues(
     const prev = groups[i - 1];
     const next = groups[i + 1];
     const lastWord = (g: Group) => g.words[g.words.length - 1] ?? "";
-    if (prev && !sentenceEnd(lastWord(prev)) && textOf([...prev.words, ...group.words]).length <= 90) {
+    if (prev && !sentenceEnd(lastWord(prev)) && textOf([...prev.words, ...group.words]).length <= maxMerged) {
       prev.words.push(...group.words); prev.tokens += group.tokens;
       groups.splice(i--, 1);
-    } else if (next && !sentenceEnd(lastWord(group)) && textOf([...group.words, ...next.words]).length <= 90) {
+    } else if (next && !sentenceEnd(lastWord(group)) && textOf([...group.words, ...next.words]).length <= maxMerged) {
       next.words.unshift(...group.words); next.tokens += group.tokens;
       groups.splice(i--, 1);
     }
@@ -312,7 +333,7 @@ function buildSubtitleCues(
     const last = byIndex.get(canonicalOffset - 1)!;
     raw.push({
       // Keep ? ! and inner commas; drop only a trailing , . ; : (subtitle style).
-      text: textOf(group.words).replace(/[,.;:]+$/u, ""),
+      text: textOf(group.words).replace(/[,.;:、，。]+$/u, ""),
       startFrame: Math.max(0, Math.round(first.startSec * fps) - timing.startFrame),
       endFrame: Math.min(timing.frames, Math.max(1, Math.round(last.endSec * fps) - timing.startFrame)),
     });
