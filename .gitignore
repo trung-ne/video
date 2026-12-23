@@ -21,3 +21,13 @@ __pycache__/
 /public/audio/*
 # Local Kokoro TTS environment (npm run lean -- --engine kokoro)
 /.venv-kokoro/
+# Generated per-project files (rebuilt by npm run lean from TTS/alignment caches).
+# Project sources live on the `content` branch: script.txt, storyboard-data.ts, shorts.ts, notes.
+/projects/**/storyboard.json
+/projects/**/tts_scenes.json
+/projects/**/durations.json
+/projects/**/words.json
+/projects/**/alignment.json
+/projects/**/timeline.json
+/projects/**/timeline.estimated.json
+/projects/**/raw_whisper_cache_*.json
